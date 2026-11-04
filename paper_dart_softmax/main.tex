@@ -1,0 +1,676 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{balance}
+\usepackage[export]{adjustbox}
+
+\graphicspath{{figures/}}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  columns=fullflexible,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray}
+}
+
+% Placeholder for results that still have to be measured on the board.
+\newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+
+\title{DART-SMX: Fusing Row-Wise Softmax with DMA-Descriptor-Retiled GEMM\\
+on Versal AI Edge Devices Through Memory-Tile Gathering}
+
+%\author{
+%\IEEEauthorblockN{Jose Nunez-Yanez}
+%\IEEEauthorblockA{Universidad Polit\'ecnica de Madrid, Spain\\
+%Email: jose.nunez.yanez@upm.es}
+%}
+
+\maketitle
+
+\begin{abstract}
+Attention layers pair a large matrix multiplication with a row-wise softmax,
+and on small edge devices the softmax is often left to the host processor or
+to programmable logic (PL) because the GEMM accelerator returns its output in
+a layout that no single compute core can consume. We extend DART, a GEMM
+streaming accelerator for the AMD Versal VE2302 that expresses operand
+retiling as Memory Tile DMA descriptors, with a fused softmax stage that uses
+the last free AI Engine-ML (AIE-ML) compute tile of the 34-tile array. The 32
+column-partitioned GEMM outputs are gathered by a two-level Memory Tile
+hierarchy into whole, row-ordered 64-row blocks, which a single softmax tile
+reads directly, so no output reassembly is done in the PL and the full chain
+can be verified in the AIE simulator. The softmax kernel works on the int16
+GEMM output: it computes the exponential as an integer estimate of the
+bfloat16 bit pattern, processes several rows per call so that reduction
+latencies overlap, and replaces scalar division with a vector reciprocal
+refined by Newton steps. This brings the cost from about 1{,}590 cycles per
+256-value row for the reference AMD kernel to 141 cycles, and lets one tile
+almost keep up with the 32 GEMM tiles. On a $256{\times}256{\times}256$
+problem the fused design produces the full softmax 66.3\,$\mu$s after start,
+against 57.1\,$\mu$s for the GEMM output alone, so about 75\% of the softmax
+time is hidden behind the GEMM. The design uses 33 of 34 compute tiles and 7
+of 17 Memory Tiles, adds no PL compute logic, and meets timing at 300\,MHz.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI Engine, Versal, AIE-ML, softmax, attention, GEMM, Memory Tile, DMA
+descriptors, operator fusion, edge inference
+\end{IEEEkeywords}
+
+% ---------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+General matrix multiplication (GEMM) dominates inference time in transformer
+models \cite{tempus}, but it is rarely the last operation before the result
+is useful. In self-attention, the score matrix $S = QK^{\top}/\sqrt{d}$ is
+passed through a row-wise softmax before it multiplies $V$
+\cite{vaswani2017}, and in classification heads a softmax follows the final
+linear layer. As GEMM accelerators get faster, these non-GEMM operators
+become a larger share of the run time, and on edge devices they are usually
+left to the host CPU or implemented as separate PL kernels
+\cite{softermax,ibert}.
+
+DART \cite{dart} is a streaming GEMM accelerator for the AMD Versal VE2302,
+an edge device with 34 AIE-ML compute tiles, 17 Memory Tiles and a dual-core
+Arm Cortex-A72. DART uses 32 of the compute tiles in a single row of
+processing elements (PEs), takes operand $A$ in plain row-major order and
+retiles it on-chip using Memory Tile DMA descriptors, which removes the PL
+retiling stage that limits earlier work such as TEMPUS \cite{tempus}. Each
+DART tile owns a fixed slice of $N/32$ output columns. This is what makes the
+GEMM efficient, but it is also what makes softmax awkward: a complete row of
+the output $C$ is spread over all 32 tiles, while softmax needs the whole row
+in one place to compute its maximum and its sum.
+
+This paper extends DART with a fused softmax stage, DART-SMX, and makes the
+following contributions:
+\begin{itemize}
+\item A \emph{Memory Tile gather} that reassembles the 32
+column-partitioned output windows into whole, row-ordered blocks using only
+\texttt{shared\_buffer} tiling descriptors. The gather is built in two levels
+because each Memory Tile has six input DMA channels, and the second level has
+a second read port so that the raw GEMM output remains available.
+\item An int16-input, bfloat16-output softmax kernel for AIE-ML that is
+11$\times$ faster than the AMD reference kernel \cite{amd_softmax_tutorial}
+for 256-value rows. It uses an integer-domain exponential written directly as
+bfloat16 bits \cite{schraudolph1999}, phase-ordered processing of several
+rows per call, and a division-free vector reciprocal.
+\item An integrated 33-tile design (32 GEMM tiles + 1 softmax tile) on the
+VE2302, verified end to end in the AIE simulator and implemented with the PL
+data mover at 300\,MHz. A single run-time register selects whether the PL
+writes $C$ or $\mathrm{softmax}(C)$ to DDR.
+\item An analysis of when one softmax tile can keep up with the 32-tile
+GEMM, and how this changes with the problem size.
+\end{itemize}
+
+Section~\ref{sec:background} reviews DART and softmax on AI Engines.
+Section~\ref{sec:arch} describes the gather architecture and
+Section~\ref{sec:kernel} the softmax kernel. Section~\ref{sec:eval}
+presents results and Section~\ref{sec:conclusion} concludes.
+
+% ---------------------------------------------------------------------------
+\section{Background and Related Work}
+\label{sec:background}
+
+\subsection{DART}
+Fig.~\ref{fig:dart_pe} recalls the DART PE organization \cite{dart}. DART
+fixes $\mathrm{PE\_ROWS}=1$ and uses $\mathrm{PE\_COLS}=32$ tiles. Operand
+$A$ arrives on one PLIO in row-major order and lands in a ping-pong Memory
+Tile buffer whose write-side \texttt{tile\_traversal} descriptor permutes it
+into the kernel's blocked $(m_t, k_t, mm, kk)$ layout; a read-side descriptor
+then extracts one $K$-chunk per kernel call and broadcasts it to all 32
+tiles. Each tile receives its own pre-tiled column strip of $B$ on a private
+PLIO and accumulates over $K_{\mathrm{ITERS}}$ chunks. The current DART
+kernel releases its output buffer only on the last $K$ iteration (an
+asynchronous output buffer), so each tile produces exactly one
+$\mathrm{BLOCK\_M}\times\mathrm{BLOCK\_N}$ window per 64-row block, with
+$\mathrm{BLOCK\_M}=64$ and $\mathrm{BLOCK\_N}=N/32$. For $N=256$ a window is
+$64\times 8$ int16 values (1\,KB).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{dart_pe.png}
+\caption{DART PE organization \cite{dart}: $A$ is retiled in a Memory Tile
+and broadcast; each tile has a private $B$ stream and owns $N/32$ output
+columns.}
+\label{fig:dart_pe}
+\end{figure}
+
+\subsection{Softmax on AI Engines and in Hardware}
+For a row $x \in \mathbb{R}^{N}$,
+\begin{equation}
+\mathrm{softmax}(x)_i = \frac{e^{x_i - m}}{\sum_{j} e^{x_j - m}},
+\qquad m = \max_j x_j ,
+\label{eq:softmax}
+\end{equation}
+where subtracting $m$ keeps the exponentials in range. A direct
+implementation needs three passes over the row (maximum, exponentials and
+sum, scaling); online softmax \cite{milakov2018} and FlashAttention
+\cite{flashattention} fuse the first two passes by rescaling a running sum,
+which is useful when the row does not fit in local memory.
+
+AMD provides a reference softmax for AIE-ML \cite{amd_softmax_tutorial} that
+processes bfloat16 vectors in six sequential passes and computes the
+exponential with the bit-level approximation of Schraudolph
+\cite{schraudolph1999}: since a floating-point number's exponent field holds
+$\lfloor\log_2 v\rfloor$, writing $a\cdot x + b$ into the bit pattern gives
+an estimate of $e^{x}$. Built for the VE2302 and run in the AIE simulator,
+this kernel takes 12.71\,$\mu$s per 2048-value vector, i.e.\ about
+6.2\,ns per value. Hardware softmax units such as Softermax
+\cite{softermax} and integer-only formulations such as I-BERT \cite{ibert}
+show that low-precision exponentials and normalization are accurate enough
+for transformer inference, which motivates the integer front end of our
+kernel.
+
+\subsection{Why Softmax Does Not Fit DART As Is}
+Softmax is applied to rows of $C$, but a DART tile only holds $N/32$ columns
+of each row. There are three ways to bring a row together:
+(i) write $C$ to DDR and run softmax afterwards on the host or a separate
+accelerator, which serializes the two operators and doubles the DDR traffic;
+(ii) merge the 32 output streams in the PL, which needs 32 stream readers and
+a reorder FIFO in BRAM (32\,KB for $N=256$), the same kind of PL buffering
+that DART was designed to remove; or (iii) merge them in the AIE array
+itself. DART-SMX takes option (iii), using Memory Tiles both as the gather
+network and as the FIFO between the GEMM and the softmax.
+
+% ---------------------------------------------------------------------------
+\section{DART-SMX Architecture}
+\label{sec:arch}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  >={Stealth[length=1.8mm]},
+  pe/.style={draw, fill=green!15, minimum width=0.8cm, minimum height=0.6cm, inner sep=0pt, font=\tiny},
+  mt/.style={draw, fill=orange!20, minimum height=0.75cm, align=center, inner sep=3pt},
+  sm/.style={draw, fill=yellow!40, minimum width=1.5cm, minimum height=0.85cm, align=center},
+  pl/.style={draw, fill=blue!10, minimum height=0.85cm, align=center, inner sep=3pt},
+  dashedbox/.style={draw, dashed, rounded corners, inner sep=5pt}
+]
+  % input side
+  \node[pl] (ddrA) at (0.6,0) {DDR\\$A$, $B$};
+  \node[mt] (abuf) at (3.4,0) {\texttt{matA\_buf}\\retile (DART)};
+  \draw[->] (ddrA) -- node[below]{$A$} (abuf);
+
+  % GEMM tiles
+  \foreach \i in {0,...,5} {
+    \node[pe] (p\i) at (6.2+\i*1.0, 0) {mm\i};
+  }
+  \node at (12.1,0) {$\cdots$};
+  \node[pe] (p31) at (13.0,0) {mm31};
+  \node[dashedbox, fit=(p0)(p31)] (pebox) {};
+  \node[align=left, anchor=west] at (13.7,0) {32 DART\\GEMM tiles\\($N/32$ col.\ each)};
+  \draw[->] (abuf) -- node[above]{bcast} (pebox.west);
+
+  % B streams
+  \draw (ddrA.north) |- (13.0,1.3);
+  \foreach \i in {0,...,5} { \draw[->] (6.2+\i*1.0,1.3) -- (p\i.north); }
+  \draw[->] (13.0,1.3) -- (p31.north);
+  \node[above] at (9.6,1.3) {32 pre-tiled $B$ PLIOs (one per tile)};
+
+  % group buffers
+  \node[mt] (g0) at (6.7,-1.9) {\texttt{c\_grp[0]}\\6 inputs};
+  \node[mt] (g1) at (9.0,-1.9) {\texttt{c\_grp[1]}\\6 inputs};
+  \node at (10.7,-1.9) {$\cdots$};
+  \node[mt] (g5) at (12.5,-1.9) {\texttt{c\_grp[5]}\\5 inputs};
+  \foreach \i in {0,1,2} { \draw[->] (p\i.south) -- (g0.north); }
+  \foreach \i in {3,4,5} { \draw[->] (p\i.south) -- (g0.north); }
+  \draw[->] (p31.south) -- (g5.north);
+  \node[anchor=west] at (13.5,-1.9) {Memory Tiles (level 1)};
+
+  % block buffer
+  \node[mt] (call) at (4.0,-3.7) {\texttt{c\_all}: $64\times N$ int16\\ping-pong, 6 in / 2 out};
+  \foreach \g in {g0,g1,g5} { \draw[->] (\g.south) -- (call.north); }
+  \node[above] at (9.0,-1.25) {mm6--11};
+  \draw[->] (9.0,-1.25) -- (g1.north);
+  \node[anchor=east] at (2.0,-3.7) {level 2};
+
+  % softmax and PL
+  \node[sm] (smx) at (8.3,-3.7) {softmax\\tile};
+  \draw[->] (call) -- node[above]{8 rows/call} (smx);
+  \node[pl] (dma) at (11.6,-3.7) {PL \texttt{dma\_hls}\\\texttt{mode} register};
+  \draw[->] (smx) -- node[above]{\texttt{outS}} (dma);
+  \draw[->] (call.south) -- ++(0,-0.6) -| node[pos=0.25, below]{\texttt{outC}: raw $C$, row-major} (dma.south);
+  \node[pl] (ddrC) at (15.0,-3.7) {DDR\\$C$ or softmax$(C)$};
+  \draw[->] (dma) -- (ddrC);
+\end{tikzpicture}
+\caption{DART-SMX dataflow. The 32 GEMM output windows of each 64-row block
+are gathered by six group buffers into one row-ordered block buffer
+(\texttt{c\_all}), which feeds the softmax tile and, through a second read
+port, a raw-$C$ stream. The PL data mover writes one of the two to DDR.}
+\label{fig:dataflow}
+\end{figure*}
+
+Fig.~\ref{fig:dataflow} shows the complete dataflow, expressed entirely with
+ADF \texttt{shared\_buffer} objects and their \texttt{tiling()} descriptors
+\cite{ug1076}. The GEMM part is
+unchanged from DART: the same \texttt{matA\_buf} retiling descriptors, the
+same \texttt{matmult\_block} kernel and the same 32 $B$ PLIOs. The changes
+are on the output side.
+
+\subsection{Two-Level Memory Tile Gather}
+A natural first attempt is a single \texttt{shared\_buffer} with 32 input
+ports, one per GEMM tile, whose write descriptors place each $64\times 8$
+window at column offset $8\,pc$. This passes the compiler's rate checks, but
+the placer cannot map it: a Memory Tile has six input (S2MM) DMA channels
+\cite{am020},
+and the buffer would have to span several tiles' channels at once. We
+therefore gather in two levels:
+
+\begin{enumerate}
+\item Six group buffers \texttt{c\_grp[g]} with $6, 6, 5, 5, 5, 5$ inputs.
+Group $g$ has shape $(w_g, 64)$ with $w_g = n_g\cdot\mathrm{BLOCK\_N}$, and
+the write descriptor of input $j$ places tile $pc$'s window at column offset
+$j\cdot\mathrm{BLOCK\_N}$:
+\begin{lstlisting}[language=C++]
+write_access(c_grp[g].in[j]) = tiling({
+  .buffer_dimension = {n_g*BLOCK_N, BLOCK_M},
+  .tiling_dimension = {BLOCK_N, BLOCK_M},
+  .offset           = {j*BLOCK_N, 0}});
+\end{lstlisting}
+\item One block buffer \texttt{c\_all} of shape $(N, 64)$ with six inputs,
+where group $g$ is written at column offset $\mathrm{first}(g)\cdot
+\mathrm{BLOCK\_N}$. After the six group writes, \texttt{c\_all} holds the
+64-row block of $C$ in plain row-major order.
+\end{enumerate}
+
+Both levels are ping-pong buffers, so the GEMM tiles can write block $b+1$
+while the softmax tile still reads block $b$. For $N = 256$, \texttt{c\_all}
+holds $2\times 32$\,KB, well within the 512\,KB of a Memory Tile, and each
+group buffer holds at most $2\times 6$\,KB.
+
+Because the DART output is asynchronous (one window per block rather than
+one per kernel call), the compiler cannot infer how often the shared buffers
+fire from the kernels' repetition counts. We set
+\texttt{repetition\_count} of every gather buffer explicitly to
+$\mathrm{BLOCKS\_PER\_PE} = M/64$, the number of output windows each tile
+produces in a run.
+
+\subsection{Row-Ordered Read-Out}
+\texttt{c\_all} has two read ports. Port 0 feeds the softmax tile with
+$R$ whole rows per kernel call, using a \texttt{tile\_traversal} that steps
+through the 64 rows of the block:
+\begin{lstlisting}[language=C++]
+read_access(c_all.out[0]) = tiling({
+  .buffer_dimension = {GLOBAL_N, BLOCK_M},
+  .tiling_dimension = {GLOBAL_N, R},
+  .offset           = {0, 0},
+  .tile_traversal   = {{.dimension = 1,
+       .stride = R, .wrap = BLOCK_M / R}}});
+\end{lstlisting}
+Port 1 streams the whole block, row-major, to a second output PLIO
+(\texttt{outC}), so that the same bitstream can return either the raw GEMM
+output or its softmax. This is the same mechanism DART uses on its input
+side, applied in reverse: descriptors that DART uses to turn a row-major
+stream into a blocked layout here turn a column-partitioned layout back into
+row order.
+
+The Memory Tiles also replace the PL reorder FIFO. A DART block takes about
+8.2\,$\mu$s at $N=256$, and the ping-pong \texttt{c\_all} absorbs one block
+of difference between the GEMM and the softmax rates before back-pressure
+reaches the GEMM tiles.
+
+\subsection{Placement and PL Interface}
+Fig.~\ref{fig:floorplan} shows the placed design. The 32 DART tiles and the
+softmax tile occupy 33 of the 34 compute tiles; the gather uses seven Memory
+Tiles (\texttt{c\_grp[3]} shares a Memory Tile with \texttt{matA\_buf}), and
+the design uses 35 PLIOs: one for $A$, 32 for $B$, \texttt{outS} and
+\texttt{outC}. Both output PLIOs are 128 bits wide.
+
+The PL data mover \texttt{dma\_hls} keeps DART's $A$ and $B$ feeders.
+Compared with a design that merges $C$ in the PL, its 32 $C$ stream readers
+and their FIFOs are removed and replaced by two 128-bit stream inputs and an
+AXI-Lite \texttt{mode} register. A reader process drains \emph{both} streams
+and discards the one that is not selected; this is necessary because an
+undrained AIE output stream would stall \texttt{c\_all} and, through it, the
+GEMM tiles. A separate writer process bursts the selected stream to DDR in
+the same row-major 16-bit layout as before. Both run in their own DATAFLOW
+processes, concurrently with the $A$/$B$ feeders, since the outputs are
+produced while inputs are still being consumed.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{floorplan_dart_smx.png}
+\caption{Placement of DART-SMX on the VE2302 ($N=256$): 33/34 compute tiles,
+7/17 Memory Tiles, 35 PLIOs. Colours show the gather group each GEMM tile
+writes to; yellow is the softmax path (\texttt{c\_all} and the softmax
+tile).}
+\label{fig:floorplan}
+\end{figure*}
+
+% ---------------------------------------------------------------------------
+\section{Softmax Kernel}
+\label{sec:kernel}
+
+The softmax tile must process a 64-row block in about the time the GEMM
+takes to produce one, i.e.\ 8.2\,$\mu$s for $N=256$, or 128\,ns per row.
+The reference kernel, at 6.2\,ns per value, needs about 1.6\,$\mu$s per
+256-value row, more than 12$\times$ too slow. We rewrote the kernel around
+three ideas.
+
+\subsection{Integer Front End}
+DART produces int16 values; we treat value $x$ as the real number
+$x\cdot 2^{-s}$ with a compile-time scale $s$ (here $s=8$), which can also
+absorb the $1/\sqrt{d}$ factor of attention. The maximum and the subtraction
+$d_i = x_i - m \le 0$ are exact in int16 and use 32-lane vectors, twice the
+width of the bfloat16 path.
+
+The exponential is computed directly as a bfloat16 bit pattern. A bfloat16
+value with biased exponent $E$ and 7 mantissa bits has bit pattern
+$128E + \mathrm{mantissa}$, so, following \cite{schraudolph1999},
+\begin{equation}
+\mathrm{bits}\!\left(e^{d\cdot 2^{-s}}\right) \approx
+B + \frac{128}{\ln 2}\, 2^{-s}\, d,
+\label{eq:expbits}
+\end{equation}
+with $B \approx 127\cdot 128$. We evaluate (\ref{eq:expbits}) as one
+multiply--accumulate on an acc32 accumulator preloaded with the bias,
+followed by a shift-round-saturate conversion:
+\begin{align}
+\mathrm{bits}_i &= \max\!\left(0,\;
+\left\lfloor \frac{B\cdot 2^{15} + d_i\, M_e}{2^{15}} \right\rceil\right),\\
+M_e &= \mathrm{round}\!\left(\frac{2^{15}\cdot 128}{2^{s}\ln 2}\right).
+\end{align}
+For $s=8$, $M_e = 23{,}637$. We use $B = 16{,}249$, slightly below
+$127\cdot 128 = 16{,}256$, which centres the error of the piecewise-linear
+mantissa. Clamping at zero maps very negative inputs to $+0$. The resulting
+int16 vector is reinterpreted as bfloat16 without any conversion and summed
+in an fp32 accumulator in the same loop.
+
+\subsection{Phase Ordering Across Rows}
+A first version that followed (\ref{eq:softmax}) one row at a time took 419
+cycles per row: each row ends with a reduction (maximum, then sum, then
+reciprocal) whose pipeline latency cannot be hidden within a single
+256-value row. The kernel therefore processes $R$ rows per call and runs
+each phase over all $R$ rows before starting the next one:
+\begin{enumerate}
+\item[A.] row maxima for all $R$ rows;
+\item[B.] exponential bits for all rows, stored to a scratch buffer, with
+the row sums accumulated on the fly;
+\item[C.] the $R$ reciprocals $1/\Sigma_r$ at once;
+\item[D.] scaling of the scratch buffer into the output buffer.
+\end{enumerate}
+This reduces the row softmax to three passes over the data (A, B, D) instead
+of six, and lets the compiler overlap the reductions of different rows.
+
+\subsection{Division-Free Normalization}
+With phase ordering in place, the remaining cost was the scalar
+floating-point division $1/\Sigma_r$, about 270 cycles per row on AIE-ML. We
+instead place the $R \le 16$ sums in one 16-lane bfloat16 vector, form a
+first guess from the bit pattern ($y_0 = \mathrm{bits}^{-1}(\texttt{0x7EF3} -
+\mathrm{bits}(\Sigma))$, which negates the exponent), and apply two Newton
+steps $y \leftarrow y\,(2 - \Sigma y)$ with vector multiply--subtract
+operations. All $R$ reciprocals are thus obtained with a handful of vector
+instructions per call.
+
+\subsection{Memory Footprint}
+For $N=256$ and $R=8$ the kernel uses a 4\,KB input buffer and a 4\,KB output
+buffer (both ping-pong), a 4\,KB scratch buffer and 512\,B of partial sums,
+about 21\,KB of the 64\,KB tile memory. The row length is limited by the
+scratch and I/O buffers to a few thousand values; longer rows would need
+the online formulation \cite{milakov2018}.
+
+% ---------------------------------------------------------------------------
+\section{Evaluation}
+\label{sec:eval}
+
+\subsection{Methodology}
+The target is the TE0950 board with a VE2302 device, as in DART \cite{dart}.
+The AIE graph is compiled with \texttt{aiecompiler} and verified with the
+cycle-approximate AIE simulator (AIE clock 1\,GHz, PLIOs at 300\,MHz). The
+GEMM inputs are the DART test vectors for $M=N=K=256$; DART keeps the low 16
+bits of each int32 sum, and the reference softmax is computed in double
+precision from the same low-16-bit values with scale $2^{-8}$. The PL data
+mover is synthesized with Vitis HLS 2025.2 and the system is linked with
+\texttt{v++} 2025.2 at 300\,MHz.
+
+\subsection{Softmax Kernel Optimization}
+Table~\ref{tab:kernel} shows the effect of each optimization on a
+standalone softmax graph with $N=256$. Phase ordering on its own does not
+help because the scalar division then dominates; once the division is
+replaced, the kernel reaches 154 cycles per row with $R=4$ and 141 with
+$R=8$, an 11.3$\times$ improvement over the reference kernel scaled to the
+same row length. At 141 cycles per row, a 64-row block takes 9.0\,$\mu$s,
+close to the 8.2\,$\mu$s the GEMM needs per block.
+
+\begin{table}[t]
+\centering
+\caption{Softmax kernel cost for 256-value rows (AIE simulator, 1\,GHz).}
+\label{tab:kernel}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrr}
+\toprule
+Version & cycles/row & $\mu$s/block \\
+\midrule
+AMD ref.\ \cite{amd_softmax_tutorial} (bf16, scaled) & $\sim$1{,}590 & $\sim$101.7 \\
+Int16 front end, one row at a time    & 419 & 26.8 \\
++ phase ordering, scalar division     & 455 & 29.1 \\
++ vector reciprocal, $R=4$            & 154 &  9.8 \\
++ vector reciprocal, $R=8$            & \textbf{141} & \textbf{9.0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Accuracy}
+Over the full $256\times256$ output, the fused design has a maximum absolute
+error of $6.3\times10^{-3}$ against the double-precision reference. For
+probabilities above $10^{-3}$, the relative error is 1.59\% on average and
+4.59\% at most, row sums lie between 0.9943 and 1.0081, and the arg-max of
+every row matches the reference. The error is dominated by the
+piecewise-linear exponential of (\ref{eq:expbits}); the bfloat16 output
+itself contributes at most $2^{-8}$ relative error. The raw-$C$ output
+(\texttt{outC}) matches the reference bit for bit (65{,}536 values, 0
+mismatches), which confirms that the two-level gather reorders the data
+correctly.
+
+\subsection{End-to-End Latency}
+Table~\ref{tab:timing} reports when the first and last output values leave
+the AIE array. On its own, the GEMM output is complete at 57.1\,$\mu$s. In
+the first fused version, the 64-bit softmax PLIO was the bottleneck
+(13.65\,$\mu$s per block) and the softmax finished at 80.0\,$\mu$s. With a
+128-bit PLIO and $R=8$, the softmax tile becomes the limit at 9.1\,$\mu$s
+per block and the last softmax value leaves at 63.5\,$\mu$s. The final
+design, which also keeps the \texttt{outC} port, finishes at 66.3\,$\mu$s.
+
+The softmax of a $256\times256$ matrix needs $256\times 141$ cycles
+$=36.1\,\mu$s of compute. Running it after the GEMM on the same tile would
+give at least $57.1 + 36.1 = 93.2\,\mu$s, before counting a DDR round trip.
+The fused design adds only 9.2\,$\mu$s (16\%) to the GEMM latency, i.e.\ it
+hides about 75\% of the softmax time behind the GEMM. The exposed part is
+essentially the processing of the last 64-row block, which can only start
+once the GEMM has finished it.
+
+\begin{table}[t]
+\centering
+\caption{Output timing in the AIE simulator, $M=N=K=256$ ($\mu$s from
+start).}
+\label{tab:timing}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+Design & First out & Last out & Per block \\
+\midrule
+DART, $C$ only (\texttt{outC})                 & 24.3 & 57.1 & 8.2 \\
+v1 (64-bit \texttt{outS}, $R=4$)       & 25.4 & 80.0 & 13.65 \\
+v2 (128-bit \texttt{outS}, $R=8$)      & 26.4 & 63.5 & 9.1 \\
+DART-SMX (v2 + \texttt{outC})             & 26.6 & 66.3 & 9.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Resources}
+Table~\ref{tab:resources} summarizes resource use. The softmax adds one
+compute tile, the gather buffers and two output PLIOs, and no DSPs or BRAM
+in the PL. The PL data mover, synthesized for 300\,MHz (HLS estimated Fmax
+376.7\,MHz), met timing after place and route with a worst negative slack of
++0.004\,ns. The 30 BRAMs are used by the $A$/$B$ feeders and output burst
+buffers; no BRAM is used to reorder $C$.
+
+\begin{table}[t]
+\centering
+\caption{Resource utilization of DART-SMX ($N=256$) on the VE2302. PL
+figures are post-route for \texttt{dma\_hls}, as a percentage of the
+user-available PL.}
+\label{tab:resources}
+\footnotesize
+\begin{tabular}{lr}
+\toprule
+Resource & Used \\
+\midrule
+AIE-ML compute tiles  & 33 / 34 (32 GEMM + 1 softmax) \\
+AIE-ML Memory Tiles   & 7 / 17 \\
+PLIOs                 & 35 (1 $A$, 32 $B$, \texttt{outC}, \texttt{outS}) \\
+\midrule
+LUT                   & 16{,}187 (12.1\%) \\
+FF                    & 31{,}245 (11.5\%) \\
+LUTRAM                & 3{,}311 (4.6\%) \\
+BRAM                  & 30 (19.7\%) \\
+DSP                   & 0 (0.0\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Board Measurements}
+The system image for the TE0950 has been built. The host application on the
+Cortex-A72 runs the graph in both modes, checks $C$ exactly and the softmax
+against a float reference, and measures the time per graph run.
+Table~\ref{tab:board} will report these results.
+
+\begin{table}[t]
+\centering
+\caption{Board execution time on the TE0950, $256\times256\times256$.}
+\label{tab:board}
+\footnotesize
+\begin{tabular}{lc}
+\toprule
+Configuration & Time (ms) \\
+\midrule
+DART, $C$ to DDR (\texttt{mode}=0)                 & \TODO{measure} \\
+DART-SMX, softmax$(C)$ (\texttt{mode}=1)     & \TODO{measure} \\
+DART + softmax on Cortex-A72                        & \TODO{measure} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scaling with Problem Size}
+\label{sec:scaling}
+At $N=256$, one softmax tile is almost fast enough. The balance improves for
+larger problems because the GEMM time per 64-row block grows with
+$K\cdot N$ while the softmax time per block grows only with $N$. The DART
+block periods measured in the AIE simulator are 8.2\,$\mu$s, 20.7\,$\mu$s
+and 112\,$\mu$s for $256^3$, $512^3$ and $1024^3$. If the softmax keeps its
+cost of about 0.55 cycles per value, it needs roughly 18\,$\mu$s and
+36\,$\mu$s per block at $N=512$ and $1024$, so it would be faster than the
+GEMM in both cases. These larger configurations change the gather sizing
+($\mathrm{BLOCK\_N}=16$ and 32, and \texttt{c\_all} of 64\,KB and
+128\,KB per buffer), which still fits in a Memory Tile, and have not yet been
+built; the projection assumes the per-value cost stays the same.
+\TODO{build and simulate DART-SMX at $512^3$ and $1024^3$.}
+
+\subsection{Limitations}
+DART returns the low 16 bits of the int32 accumulator, which wraps around on
+overflow instead of saturating. Our evaluation follows the same convention
+so that the softmax is checked on what DART actually produces, but a deployed
+attention layer should use a shift-and-saturate conversion with a
+calibrated scale, which the softmax kernel would absorb into $s$. The
+exponential estimate has a relative error of a few percent; this preserves
+the arg-max in all our tests but should be checked against end-task
+accuracy for a given model. Finally, the remaining 9.2\,$\mu$s of exposed
+latency could be reduced by splitting the last block over two tiles, which
+would require moving one DART tile or using the last free compute tile.
+
+% ---------------------------------------------------------------------------
+\section{Conclusion}
+\label{sec:conclusion}
+
+We extended the DART GEMM accelerator with a fused row-wise softmax that
+uses the last free compute tiles of the VE2302 AIE-ML array. The key point
+is that the same Memory Tile tiling descriptors that DART uses to retile its
+input can also gather its column-partitioned output back into whole rows, so
+the softmax needs neither a PL reorder buffer nor a trip through DDR. With an
+int16 front end, phase ordering over rows and a division-free reciprocal, a
+single softmax tile reaches 141 cycles per 256-value row, and the fused
+$256^3$ design delivers $\mathrm{softmax}(C)$ only 16\% later than $C$
+itself. Future work includes board measurements, the larger problem sizes of
+Section~\ref{sec:scaling}, a saturating int16 output for DART, and chaining a
+second GEMM ($\mathrm{softmax}(QK^\top)V$) to complete an attention head on
+the device.
+
+\section*{Acknowledgment}
+[blind]
+
+\balance
+\bibliographystyle{IEEEtran}
+\begin{thebibliography}{99}
+
+\bibitem{dart}
+[Anonymous for review], ``DART: GEMM Streaming Accelerator Design on Versal
+AI Edge Devices with DMA-Descriptor-Retiled Tensors,'' under review, 2026.
+
+\bibitem{tempus}
+M. Grailoo and J. Nunez-Yanez, ``Tempus: A Temporally Scalable
+Resource-Invariant GEMM Streaming Framework for Versal AI Edge,''
+\emph{arXiv preprint arXiv:2605.00536}, 2026.
+
+\bibitem{vaswani2017}
+A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez,
+{\L}. Kaiser, and I. Polosukhin, ``Attention Is All You Need,'' in
+\emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2017.
+
+\bibitem{softermax}
+J. R. Stevens, R. Venkatesan, S. Dai, B. Khailany, and A. Raghunathan,
+``Softermax: Hardware/Software Co-Design of an Efficient Softmax for
+Transformers,'' in \emph{Proc. 58th ACM/IEEE Design Automation Conference
+(DAC)}, 2021.
+
+\bibitem{ibert}
+S. Kim, A. Gholami, Z. Yao, M. W. Mahoney, and K. Keutzer, ``I-BERT:
+Integer-only BERT Quantization,'' in \emph{Proc. International Conference on
+Machine Learning (ICML)}, 2021.
+
+\bibitem{milakov2018}
+M. Milakov and N. Gimelshein, ``Online Normalizer Calculation for Softmax,''
+\emph{arXiv preprint arXiv:1805.02867}, 2018.
+
+\bibitem{flashattention}
+T. Dao, D. Y. Fu, S. Ermon, A. Rudra, and C. R\'e, ``FlashAttention: Fast
+and Memory-Efficient Exact Attention with IO-Awareness,'' in \emph{Advances
+in Neural Information Processing Systems (NeurIPS)}, 2022.
+
+\bibitem{schraudolph1999}
+N. N. Schraudolph, ``A Fast, Compact Approximation of the Exponential
+Function,'' \emph{Neural Computation}, vol. 11, no. 4, pp. 853--862, 1999.
+
+\bibitem{amd_softmax_tutorial}
+AMD, ``Softmax Function on AIE-ML,'' Vitis Tutorials,
+AI\_Engine\_Development/AIE-ML/Design\_Tutorials/05-Softmax-Function.
+[Online]. Available: https://github.com/Xilinx/Vitis-Tutorials
+
+\bibitem{am020}
+AMD, ``Versal Adaptive SoC AIE-ML Architecture Manual,'' AM020. [Online].
+Available: https://docs.amd.com/r/en-US/am020-versal-aie-ml
+
+\bibitem{ug1076}
+AMD, ``AI Engine Tools and Flows User Guide,'' UG1076. [Online]. Available:
+https://docs.amd.com/r/en-US/ug1076-ai-engine-environment
+
+\end{thebibliography}
+
+\end{document}

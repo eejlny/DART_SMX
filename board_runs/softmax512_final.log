@@ -1,0 +1,280 @@
+29911063d7df669efb868f3f98267375  /run/media/mmcblk0p1/BOOT.BIN
+=== mode 0
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=512 GLOBAL_K=512 GLOBAL_N=512  (must match the AIE/PL build), mode 0
+Physical buffers: A=0x7a000000 B=0x7a080000 C=0x7a100000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core)
+  SW run 1: 58.687 ms
+  SW run 2: 58.034 ms
+  SW run 3: 57.780 ms
+SW (A72 NEON, 1 core): best 57.780 ms, avg 58.167 ms over 3 runs, 2.323 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+dma_hls ctrl before configuration = 0x00000004 (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 0 (DART C to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from /home/petalinux/softmax512/aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.393 ms, ctrl=0x00000003
+Done
+Checking output data:
+TEST PASSED (mode 0): DART GEMM output matches the A72 NEON reference
+------------------------------------
+Performance, 512x512x512 int16 GEMM (134.2 M MAC):
+  SW  A72 NEON, 1 core, D-cache on :    57.780 ms      2.323 GMAC/s
+  HW  AIE + PL, mode 0 (C      )     :     0.393 ms    341.625 GMAC/s   speedup 147.07 x
+Total program time (incl. SW reference and check): 3054.864 ms
+OVERALL: PASSED
+=== mode 1
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=512 GLOBAL_K=512 GLOBAL_N=512  (must match the AIE/PL build), mode 1
+Physical buffers: A=0x7a000000 B=0x7a080000 C=0x7a100000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core)
+  SW run 1: 58.631 ms
+  SW run 2: 57.864 ms
+  SW run 3: 57.813 ms
+SW (A72 NEON, 1 core): best 57.813 ms, avg 58.103 ms over 3 runs, 2.322 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+dma_hls ctrl before configuration = 0x0000000c (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 1 (softmax to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from /home/petalinux/softmax512/aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.399 ms, ctrl=0x00000006
+Done
+Checking output data:
+  softmax: max abs error 4.901e-05, row sums 0.99500 .. 0.99500, argmax matches 512 / 512
+TEST PASSED (mode 1): softmax output matches the float reference (scale 2^-8)
+------------------------------------
+Performance, 512x512x512 int16 GEMM (134.2 M MAC):
+  SW  A72 NEON, 1 core, D-cache on :    57.813 ms      2.322 GMAC/s
+  HW  AIE + PL, mode 1 (softmax)     :     0.399 ms    336.630 GMAC/s   speedup 145.00 x
+Total program time (incl. SW reference and check): 238.312 ms
+OVERALL: PASSED
+=== mode 0
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=512 GLOBAL_K=512 GLOBAL_N=512  (must match the AIE/PL build), mode 0
+Physical buffers: A=0x7a000000 B=0x7a080000 C=0x7a100000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core)
+  SW run 1: 58.643 ms
+  SW run 2: 57.854 ms
+  SW run 3: 57.834 ms
+SW (A72 NEON, 1 core): best 57.834 ms, avg 58.110 ms over 3 runs, 2.321 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+dma_hls ctrl before configuration = 0x00000004 (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 0 (DART C to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from /home/petalinux/softmax512/aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.394 ms, ctrl=0x00000003
+Done
+Checking output data:
+TEST PASSED (mode 0): DART GEMM output matches the A72 NEON reference
+------------------------------------
+Performance, 512x512x512 int16 GEMM (134.2 M MAC):
+  SW  A72 NEON, 1 core, D-cache on :    57.834 ms      2.321 GMAC/s
+  HW  AIE + PL, mode 0 (C      )     :     0.394 ms    340.429 GMAC/s   speedup 146.69 x
+Total program time (incl. SW reference and check): 228.013 ms
+OVERALL: PASSED
+=== mode 1
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=512 GLOBAL_K=512 GLOBAL_N=512  (must match the AIE/PL build), mode 1
+Physical buffers: A=0x7a000000 B=0x7a080000 C=0x7a100000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core)
+  SW run 1: 58.829 ms
+  SW run 2: 58.024 ms
+  SW run 3: 58.018 ms
+SW (A72 NEON, 1 core): best 58.018 ms, avg 58.291 ms over 3 runs, 2.313 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+dma_hls ctrl before configuration = 0x0000000c (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 1 (softmax to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from /home/petalinux/softmax512/aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.398 ms, ctrl=0x00000006
+Done
+Checking output data:
+  softmax: max abs error 4.901e-05, row sums 0.99500 .. 0.99500, argmax matches 512 / 512
+TEST PASSED (mode 1): softmax output matches the float reference (scale 2^-8)
+------------------------------------
+Performance, 512x512x512 int16 GEMM (134.2 M MAC):
+  SW  A72 NEON, 1 core, D-cache on :    58.018 ms      2.313 GMAC/s
+  HW  AIE + PL, mode 1 (softmax)     :     0.398 ms    337.655 GMAC/s   speedup 145.96 x
+Total program time (incl. SW reference and check): 236.081 ms
+OVERALL: PASSED
+=== mode 0
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=512 GLOBAL_K=512 GLOBAL_N=512  (must match the AIE/PL build), mode 0
+Physical buffers: A=0x7a000000 B=0x7a080000 C=0x7a100000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core)
+  SW run 1: 58.747 ms
+  SW run 2: 57.968 ms
+  SW run 3: 57.947 ms
+SW (A72 NEON, 1 core): best 57.947 ms, avg 58.220 ms over 3 runs, 2.316 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+dma_hls ctrl before configuration = 0x00000004 (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 0 (DART C to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from /home/petalinux/softmax512/aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.396 ms, ctrl=0x00000003
+Done
+Checking output data:
+TEST PASSED (mode 0): DART GEMM output matches the A72 NEON reference
+------------------------------------
+Performance, 512x512x512 int16 GEMM (134.2 M MAC):
+  SW  A72 NEON, 1 core, D-cache on :    57.947 ms      2.316 GMAC/s
+  HW  AIE + PL, mode 0 (C      )     :     0.396 ms    338.643 GMAC/s   speedup 146.20 x
+Total program time (incl. SW reference and check): 227.988 ms
+OVERALL: PASSED
+=== mode 1
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=512 GLOBAL_K=512 GLOBAL_N=512  (must match the AIE/PL build), mode 1
+Physical buffers: A=0x7a000000 B=0x7a080000 C=0x7a100000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core)
+  SW run 1: 58.710 ms
+  SW run 2: 57.930 ms
+  SW run 3: 57.910 ms
+SW (A72 NEON, 1 core): best 57.910 ms, avg 58.183 ms over 3 runs, 2.318 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+dma_hls ctrl before configuration = 0x0000000c (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 1 (softmax to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from /home/petalinux/softmax512/aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.400 ms, ctrl=0x00000006
+Done
+Checking output data:
+  softmax: max abs error 4.901e-05, row sums 0.99500 .. 0.99500, argmax matches 512 / 512
+TEST PASSED (mode 1): softmax output matches the float reference (scale 2^-8)
+------------------------------------
+Performance, 512x512x512 int16 GEMM (134.2 M MAC):
+  SW  A72 NEON, 1 core, D-cache on :    57.910 ms      2.318 GMAC/s
+  HW  AIE + PL, mode 1 (softmax)     :     0.400 ms    335.351 GMAC/s   speedup 144.69 x
+Total program time (incl. SW reference and check): 235.118 ms
+OVERALL: PASSED

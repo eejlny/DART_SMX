@@ -1,0 +1,46 @@
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 1
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core)
+  SW run 1: 6.713 ms
+  SW run 2: 6.543 ms
+  SW run 3: 6.513 ms
+SW (A72 NEON, 1 core): best 6.513 ms, avg 6.590 ms over 3 runs, 2.576 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+dma_hls ctrl before configuration = 0x00000004 (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 1 (softmax to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from /home/petalinux/softmax256/aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.072 ms, ctrl=0x0000000e
+Done
+Checking output data:
+  softmax: max abs error 3.063e-04, row sums 0.99890 .. 0.99890, argmax matches 256 / 256
+TEST PASSED (mode 1): softmax output matches the float reference (scale 2^-8)
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, D-cache on :     6.513 ms      2.576 GMAC/s
+  HW  AIE + PL, mode 1 (softmax)     :     0.072 ms    231.410 GMAC/s   speedup 89.83 x
+Total program time (incl. SW reference and check): 2611.860 ms
+OVERALL: PASSED

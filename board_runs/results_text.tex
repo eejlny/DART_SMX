@@ -1,0 +1,95 @@
+% Method and results text for DART + row softmax on the VE2302 (TE0950).
+% Goes with board_runs/perf_table.tex (label tab:dart_softmax_board).
+
+\subsection{Fusing a row softmax with the DART GEMM}
+
+DART computes an int16 GEMM $C = AB$ on 32 of the 34 AIE-ML compute tiles of the VE2302.
+Each tile produces a $64 \times N/32$ slice of a 64-row block of $C$ (int16, the low 16 bits
+of the int32 sum). We add a row softmax that consumes these blocks inside the AI Engine
+array, so that the GEMM result does not have to go to DDR and back before the softmax is
+applied. The 32 DART kernels and the DART dataflow are unchanged.
+
+\paragraph{Collecting the rows of $C$.}
+A softmax needs complete rows, but every DART tile holds only $N/32$ columns of each row.
+The 32 slices are therefore gathered in the memory tiles in two levels. Six group buffers
+collect five or six slices each, because a memory tile accepts at most four streams from
+the compute tiles above it and at most six inputs per buffer. These group buffers feed one
+double-buffered $64 \times N$ buffer that holds a complete row block. This buffer is read
+by two consumers: the softmax kernel, which takes a few rows per call (8 rows at $N=256$
+and 512, 4 rows at $N=1024$), and a 128-bit PLIO that streams the raw block of $C$ to the
+programmable logic. Because of the double buffering, the softmax of block $i$ runs while
+DART computes block $i+1$, so the two stages form a pipeline. The design uses 33 of the 34
+compute tiles (32 for DART, one for the softmax) and 35 PLIOs. At $N=1024$ the AIE router
+could not route the design with the default placement; we fixed the positions of the 32
+DART kernels and their PLIOs to those of the routed DART-only design, and left everything
+else, including the softmax tile and all buffers, to the compiler.
+
+\paragraph{Softmax kernel.}
+The kernel reads int16 values that represent $x \cdot 2^{-8}$ and writes bfloat16
+probabilities. It makes three passes over the rows of a call: the row maximum; an
+integer approximation of $e^{x-\max}$ that is written directly as bfloat16 bit patterns
+(an affine function of $x - \max$ placed in the exponent and mantissa bits), with the row
+sum accumulated on the fly; and a final scaling by $1/\mathrm{sum}$. The reciprocal is
+computed as a bfloat16 vector from a bit-level initial guess refined by two Newton
+iterations, which avoids a scalar floating-point division per row. Each pass runs over
+all rows of a call before the next one starts, so the latencies of the per-row
+reductions overlap. In stand-alone simulation the kernel needs 141, 235 and 483 cycles
+per row for $N = 256$, 512 and 1024.
+
+\paragraph{Output selection in the PL.}
+The HLS data mover (\texttt{dma\_hls}, 300\,MHz) that feeds $A$ and $B$ to DART receives
+both the raw $C$ stream and the softmax stream (128 bits each). A scalar \texttt{mode}
+register on its AXI-Lite interface selects which of the two is written to DDR (mode 0:
+$C$; mode 1: softmax). The stream that is not selected is still read and discarded, so
+the AI Engine array never stalls on a full output. Both modes therefore run exactly the
+same AIE computation, and the difference between their execution times is the cost of
+the softmax.
+
+\paragraph{Evaluation setup.}
+The designs were built with Vitis 2024.2 (AIE) and 2025.2 (HLS, link) for the TE0950
+board and run under PetaLinux. The host program reaches \texttt{dma\_hls} and the A, B and
+output buffers through \texttt{/dev/mem}, configures the AI Engine array through the
+Linux AIE driver, and measures the time from starting \texttt{dma\_hls} to its
+\texttt{ap\_done}, which includes reading $A$ and $B$ from DDR and writing the complete
+output back. Each mode is run three times and we report the median. The software
+baseline runs on one Cortex-A72 core: a hand-written NEON int16 GEMM, followed by a NEON
+row softmax with the same input and output formats as the AIE kernel (a polynomial
+$e^x$ with range reduction, bfloat16 rounding of the result); we report the best of 18
+runs. The DART output is compared bit-exactly with the A72 GEMM in every run, and the
+softmax outputs of both the AIE and the A72 are checked against a floating-point
+reference.
+
+\subsection{Results}
+
+Table~\ref{tab:dart_softmax_board} summarises the board measurements. The DART result is
+bit-exact at all sizes, and the run-to-run spread of the hardware times is below 2\%.
+
+Adding the softmax costs 2, 5 and 7\,\textmu s at $N = 256$, 512 and 1024, i.e.\ 3.0\%,
+1.3\% and 0.3\% of the GEMM time. The softmax is almost completely hidden behind the GEMM:
+it processes a row block while DART computes the next one, and only the softmax of the
+last block remains exposed. The overhead is largest at $N=256$, because there one row
+block takes slightly longer in the softmax kernel (about 9.1\,\textmu s) than in DART
+(about 8.2\,\textmu s), so the softmax sets the pace of the pipeline. For larger $N$ the
+GEMM work per block grows with $K \cdot N$ while the softmax work grows only with $N$, so
+the softmax falls further behind the GEMM in cost and its share of the run time
+decreases.
+
+The fused design reaches an equivalent of 247, 336 and 395 GMAC/s, against 254, 341
+and 397 GMAC/s for the GEMM alone. Compared with one Cortex-A72 core doing the same work
+(GEMM followed by softmax), it is 109, 153 and 1143 times faster. On the A72 the softmax
+adds 13\%, 6\% and 0.4\% to the GEMM time; on the AI Engine it adds 3.0\%, 1.3\% and
+0.3\%. The very large speedup at $N=1024$ is mostly due to the A72 GEMM, whose
+throughput drops from 2.6 to 0.35 GMAC/s at that size, most likely because the 2\,MB
+operands no longer fit in its caches.
+
+The board times are longer than the AIE simulation predicts (66 vs.\ 57\,\textmu s,
+394 vs.\ 208\,\textmu s and 2.71 vs.\ 1.81\,ms for DART alone), and the gap grows with the
+problem size. The simulation does not model the DDR side of the PL data mover, so we
+attribute the difference to memory bandwidth when $A$ and $B$ are streamed from DDR; it
+affects DART and the fused design alike and does not change the softmax overhead.
+
+The accuracy of the softmax was evaluated in AIE simulation with the DART test data:
+the maximum absolute error against a floating-point softmax of the same $C$ is
+$6.3\cdot10^{-3}$, $9.9\cdot10^{-3}$ and $1.3\cdot10^{-2}$ for $N = 256$, 512 and 1024,
+all row sums lie within 0.7\% of one, and the most probable class agrees with the
+reference in 100\%, 100\% and 99.9\% of the rows.

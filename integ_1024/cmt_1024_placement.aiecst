@@ -1,0 +1,432 @@
+{
+  "NodeConstraints": {
+    "inA_0": {
+      "shim": {
+        "column": 8,
+        "channel": 4
+      }
+    },
+    "inB_8": {
+      "shim": {
+        "column": 13,
+        "channel": 4
+      }
+    },
+    "inB_9": {
+      "shim": {
+        "column": 16,
+        "channel": 4
+      }
+    },
+    "inB_10": {
+      "shim": {
+        "column": 12,
+        "channel": 1
+      }
+    },
+    "inB_11": {
+      "shim": {
+        "column": 12,
+        "channel": 4
+      }
+    },
+    "inB_12": {
+      "shim": {
+        "column": 11,
+        "channel": 1
+      }
+    },
+    "inB_13": {
+      "shim": {
+        "column": 6,
+        "channel": 2
+      }
+    },
+    "inB_14": {
+      "shim": {
+        "column": 9,
+        "channel": 1
+      }
+    },
+    "inB_15": {
+      "shim": {
+        "column": 10,
+        "channel": 1
+      }
+    },
+    "inB_16": {
+      "shim": {
+        "column": 11,
+        "channel": 4
+      }
+    },
+    "inB_17": {
+      "shim": {
+        "column": 15,
+        "channel": 1
+      }
+    },
+    "inB_0": {
+      "shim": {
+        "column": 6,
+        "channel": 5
+      }
+    },
+    "inB_18": {
+      "shim": {
+        "column": 6,
+        "channel": 0
+      }
+    },
+    "inB_19": {
+      "shim": {
+        "column": 15,
+        "channel": 4
+      }
+    },
+    "inB_20": {
+      "shim": {
+        "column": 16,
+        "channel": 1
+      }
+    },
+    "inB_21": {
+      "shim": {
+        "column": 14,
+        "channel": 1
+      }
+    },
+    "inB_22": {
+      "shim": {
+        "column": 5,
+        "channel": 2
+      }
+    },
+    "inB_23": {
+      "shim": {
+        "column": 5,
+        "channel": 0
+      }
+    },
+    "inB_24": {
+      "shim": {
+        "column": 9,
+        "channel": 4
+      }
+    },
+    "inB_25": {
+      "shim": {
+        "column": 8,
+        "channel": 6
+      }
+    },
+    "inB_26": {
+      "shim": {
+        "column": 6,
+        "channel": 6
+      }
+    },
+    "inB_27": {
+      "shim": {
+        "column": 14,
+        "channel": 4
+      }
+    },
+    "inB_1": {
+      "shim": {
+        "column": 5,
+        "channel": 5
+      }
+    },
+    "inB_28": {
+      "shim": {
+        "column": 5,
+        "channel": 6
+      }
+    },
+    "inB_29": {
+      "shim": {
+        "column": 6,
+        "channel": 1
+      }
+    },
+    "inB_30": {
+      "shim": {
+        "column": 8,
+        "channel": 1
+      }
+    },
+    "inB_31": {
+      "shim": {
+        "column": 6,
+        "channel": 4
+      }
+    },
+    "inB_2": {
+      "shim": {
+        "column": 7,
+        "channel": 1
+      }
+    },
+    "outC": {
+      "shim": {
+        "column": 9,
+        "channel": 0
+      }
+    },
+    "mm_graph.mm[0][0]": {
+      "tile": {
+        "column": 6,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][1]": {
+      "tile": {
+        "column": 5,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][2]": {
+      "tile": {
+        "column": 7,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][3]": {
+      "tile": {
+        "column": 10,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][4]": {
+      "tile": {
+        "column": 1,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][5]": {
+      "tile": {
+        "column": 7,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][6]": {
+      "tile": {
+        "column": 13,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][7]": {
+      "tile": {
+        "column": 5,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "inB_3": {
+      "shim": {
+        "column": 10,
+        "channel": 4
+      }
+    },
+    "mm_graph.mm[0][8]": {
+      "tile": {
+        "column": 13,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][9]": {
+      "tile": {
+        "column": 16,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][10]": {
+      "tile": {
+        "column": 12,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][11]": {
+      "tile": {
+        "column": 12,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][12]": {
+      "tile": {
+        "column": 11,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][13]": {
+      "tile": {
+        "column": 4,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][14]": {
+      "tile": {
+        "column": 9,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][15]": {
+      "tile": {
+        "column": 10,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][16]": {
+      "tile": {
+        "column": 11,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][17]": {
+      "tile": {
+        "column": 15,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "inB_4": {
+      "shim": {
+        "column": 5,
+        "channel": 1
+      }
+    },
+    "mm_graph.mm[0][18]": {
+      "tile": {
+        "column": 4,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][19]": {
+      "tile": {
+        "column": 15,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][20]": {
+      "tile": {
+        "column": 16,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][21]": {
+      "tile": {
+        "column": 14,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][22]": {
+      "tile": {
+        "column": 3,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][23]": {
+      "tile": {
+        "column": 3,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][24]": {
+      "tile": {
+        "column": 9,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][25]": {
+      "tile": {
+        "column": 8,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][26]": {
+      "tile": {
+        "column": 2,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][27]": {
+      "tile": {
+        "column": 14,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "inB_5": {
+      "shim": {
+        "column": 7,
+        "channel": 4
+      }
+    },
+    "mm_graph.mm[0][28]": {
+      "tile": {
+        "column": 1,
+        "row": 0,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][29]": {
+      "tile": {
+        "column": 6,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][30]": {
+      "tile": {
+        "column": 8,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "mm_graph.mm[0][31]": {
+      "tile": {
+        "column": 2,
+        "row": 1,
+        "tile_type": "core"
+      }
+    },
+    "inB_6": {
+      "shim": {
+        "column": 13,
+        "channel": 1
+      }
+    },
+    "inB_7": {
+      "shim": {
+        "column": 5,
+        "channel": 4
+      }
+    }
+  }
+}
