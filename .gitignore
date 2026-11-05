@@ -22,7 +22,8 @@ w/
 aiesim_out/
 aiesimulator_output/
 pl_sample_counts
-/hw_*/link/
+/hw_*/link/*
+!/hw_*/link/link.cfg
 /hw_*/package/
 /hw_*/package_linux/
 /hw_*/timing_fix/
