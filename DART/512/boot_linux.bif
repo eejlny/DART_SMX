@@ -1,0 +1,26 @@
+/* DART cmt_512_300 hardware (PL + AIE, defer_aie_run) + the board's existing Linux boot
+   chain (ATF v2.10 / U-Boot 2024.01 / system.dtb with a 32 MB no-map region at 0x7a000000). */
+all:
+{
+    image
+    {
+        { type=bootimage, file=<DART_512>/package/package.build/package/system.pdi }
+    }
+    image
+    {
+        name=aie_dev_part, id=0x18800000
+        { type=cdo, file=<DART_512>/package/package.build/package/libadf/sw/aie.cdo.device.partition.reset.bin }
+    }
+    image
+    {
+        name=aie_image, id=0x18800000
+        { type=cdo, file=<DART_512>/package/package/aie.merged.cdo.bin }
+    }
+    image
+    {
+        name=default_subsys, id=0x1c000000
+        { type=raw, load=0x00001000, file=<DART_512>/linux_boot/system.dtb }
+        { core=a72-0, exception_level=el-3, trustzone, file=<DART_512>/linux_boot/bl31.elf }
+        { core=a72-0, exception_level=el-2, file=<DART_512>/linux_boot/u-boot.elf }
+    }
+}

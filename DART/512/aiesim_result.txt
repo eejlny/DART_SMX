@@ -1,0 +1,4 @@
+aiesim rc=0
+calls 1 cycles_tot 44152 min 44152 avg 44152 max 44152 incl 182919 _main
+calls 128 cycles_tot 138767 min 856 avg 1084 max 1104 incl 138767 _Z13matmult_blockRN3adf9io_bufferIsNS_9direction2inENS
+C checked 262144 (expected 262144), mismatches 0, first C beat 46.61 us, last C beat 207.47 us

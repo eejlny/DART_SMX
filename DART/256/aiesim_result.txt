@@ -1,0 +1,5 @@
+aiesim rc=0
+Total Simulation time 62829001 ps, Wall clock time 128.02 s
+calls 1 cycles_tot 27981 min 27981 avg 27981 max 27981 incl 42440 _main
+calls 16 cycles_tot 14459 min 842 avg 903 max 992 incl 14459 _Z13matmult_blockRN3adf9io_bufferIsNS_9direction2inENS_16io
+C checked 65536 (expected 65536), mismatches 0, first C beat 24.11 us, last C beat 56.90 us
