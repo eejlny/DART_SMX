@@ -13,7 +13,7 @@ on the next block of rows. This hides almost all of the softmax time.
 - 33 of the 34 AIE-ML tiles (32 GEMM, 1 softmax), 7 or 8 Memory Tiles and no DSP slices
 - A run-time register selects the output: C or softmax(C), with the same bitstream
 - Writing softmax(C) instead of C adds 3.0%, 1.3% and 0.3% to the run time at 256, 512 and 1024
-- 109x, 153x and 1143x faster than NEON code for both steps on one Cortex-A72 core of the same board
+- 84x, 114x and 137x faster than NEON code for both steps on one Cortex-A72 core of the same board
 
 This repository has the full source and the scripts to build and test DART-SMX. The board platform
 and the Linux boot files come from the DART repository. The design and its evaluation are
@@ -125,9 +125,9 @@ Expected times, from the start of `dma_hls` until the output is in DDR:
 
 | Size | C (ms) | softmax(C) (ms) | Difference | A72 NEON, 1 core, GEMM + softmax (ms) | Speedup |
 |---|---|---|---|---|---|
-| 256  | 0.066 | 0.068 | 3.0% | 7.38 | 109x |
-| 512  | 0.394 | 0.399 | 1.3% | 61.2 | 153x |
-| 1024 | 2.708 | 2.715 | 0.3% | 3102 | 1143x |
+| 256  | 0.066 | 0.068 | 3.0% | 5.73 | 84x |
+| 512  | 0.394 | 0.399 | 1.3% | 45.7 | 114x |
+| 1024 | 2.708 | 2.715 | 0.3% | 372 | 137x |
 
 The logs are in `board_runs/`. `BOOT.BIN` and the test program must have the same `SIZE`: to test
 another size, repeat all steps. To run one mode by hand, use `./softmax_linux.elf <mode>` as root.
@@ -139,7 +139,8 @@ another size, repeat all steps. To run one mode by hand, use `./softmax_linux.el
 1. Writes A and B, row-major, to their DDR buffers. The buffers are in the reserved 32 MB region,
    mapped uncached through `/dev/mem`.
 2. Computes the reference C and its softmax on one Cortex-A72 core with NEON code, three times
-   each. The best times are the A72 result.
+   each. The best times are the A72 result. The GEMM time includes packing B into 16-column
+   panels, which avoids cache misses.
 3. Clears the output buffer, sets `mode`, resets the AIE partition, loads and configures the graph
    (`mm_graph.init()`) and starts it (`mm_graph.run(1)`). The AIE cores then wait for data.
 4. **Starts the timer** (`CLOCK_MONOTONIC_RAW`) and writes `ap_start` to `dma_hls`.

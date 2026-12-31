@@ -146,6 +146,10 @@ static int16_t g_A   [GLOBAL_M * GLOBAL_K] __attribute__((aligned(BUF_ALIGN)));
 static int16_t g_B   [GLOBAL_K * GLOBAL_N] __attribute__((aligned(BUF_ALIGN)));
 static int16_t g_C   [GLOBAL_M * GLOBAL_N] __attribute__((aligned(BUF_ALIGN)));
 static int16_t g_Cref[GLOBAL_M * GLOBAL_N] __attribute__((aligned(BUF_ALIGN)));
+static int16_t g_Bp  [GLOBAL_K * GLOBAL_N] __attribute__((aligned(BUF_ALIGN)));  // packed B (NEON)
+
+// NEON GEMM reference: B packed into K x 16 panels, A/C in slabs of this many rows.
+#define SW_SLAB_ROWS 128u
 static uint16_t g_Ssw[GLOBAL_M * GLOBAL_N] __attribute__((aligned(BUF_ALIGN)));   // A72 softmax
 static float   g_Stmp[GLOBAL_N] __attribute__((aligned(64)));
 
@@ -413,11 +417,12 @@ int main(int argc, char **argv)
     printf("Done\n");
 
     // ---- Software reference: Cortex-A72 NEON, same row-major A and B as the hardware ----
-    printf("Computing reference on the Cortex-A72 (NEON assembly, 1 core)\n");
+    printf("Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)\n");
     uint64_t sw_best = ~0ull, sw_total = 0;
     for (int r = 0; r < SW_REPEAT; ++r) {
         uint64_t t0 = now_ns();
-        int rc = gemm_i16_a72_blocked(g_A, g_B, g_Cref, GLOBAL_M, GLOBAL_K, GLOBAL_N);
+        int rc = gemm_i16_a72_tiled(g_A, g_B, g_Bp, g_Cref, GLOBAL_M, GLOBAL_K, GLOBAL_N,
+                                    SW_SLAB_ROWS);   // includes packing B
         uint64_t dt = now_ns() - t0;
         if (rc) {
             printf("gemm_i16_a72 rejected the sizes (need M%%4, K%%8, N%%16 == 0) -- stopping.\n");
