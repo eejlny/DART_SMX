@@ -39,10 +39,8 @@ using namespace adf;
 // this hardware genuinely lacking memory-tile support (VE2302 is AIE-ML
 // silicon with real memory tiles, and shared_buffer/tiling for exactly
 // this purpose is a normal, documented ADF mechanism elsewhere in AMD's
-// own tooling ecosystem). Re-added here to retest under Vitis 2025.2,
-// on the theory that the earlier rejection was a tool-version/platform-
-// target issue rather than a fundamental incompatibility. Treat as
-// UNVERIFIED against a real aiecompiler run until confirmed again.
+// own tooling ecosystem). Re-added here and confirmed: it compiles
+// with Vitis 2024.2 and passes aiesim and the test on the TE0950 board.
 // ---------------------------------------------------------------------------
 
 class MatMultGraph : public graph {

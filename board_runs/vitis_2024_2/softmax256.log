@@ -1,0 +1,1110 @@
+##### run 1 mode 0
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 0
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.132 ms
+  SW run 2: 4.790 ms
+  SW run 3: 4.795 ms
+SW (A72 NEON, 1 core): best 4.790 ms, avg 4.906 ms over 3 runs, 3.502 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 0.994 ms
+  SW softmax run 2: 0.869 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.905 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x00000004 (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 0 (DART C to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.065 ms, ctrl=0x00000003
+Done
+Checking output data:
+TEST PASSED (mode 0): DART GEMM output matches the A72 NEON reference
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.790 ms      3.502 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.642 ms      2.974 GMAC/s
+  HW  AIE + PL, mode 0 (C      )        :     0.065 ms    257.715 GMAC/s   speedup 73.59 x
+Total program time (incl. SW reference and check): 2606.889 ms
+OVERALL: PASSED
+##### run 1 mode 1
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 1
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.070 ms
+  SW run 2: 4.867 ms
+  SW run 3: 4.791 ms
+SW (A72 NEON, 1 core): best 4.791 ms, avg 4.909 ms over 3 runs, 3.502 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.001 ms
+  SW softmax run 2: 0.863 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.905 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x0000000c (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 1 (softmax to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.067 ms, ctrl=0x00000006
+Done
+Checking output data:
+  softmax: max abs error 3.063e-04, row sums 0.99890 .. 0.99890, argmax matches 256 / 256
+TEST PASSED (mode 1): softmax output matches the float reference (scale 2^-8)
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.791 ms      3.502 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.642 ms      2.974 GMAC/s
+  HW  AIE + PL, mode 1 (softmax)        :     0.067 ms    250.556 GMAC/s   speedup 84.26 x
+Total program time (incl. SW reference and check): 57.355 ms
+OVERALL: PASSED
+##### run 2 mode 0
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 0
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.678 ms
+  SW run 2: 4.987 ms
+  SW run 3: 4.782 ms
+SW (A72 NEON, 1 core): best 4.782 ms, avg 5.149 ms over 3 runs, 3.509 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.019 ms
+  SW softmax run 2: 0.852 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.907 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x00000004 (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 0 (DART C to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.065 ms, ctrl=0x00000003
+Done
+Checking output data:
+TEST PASSED (mode 0): DART GEMM output matches the A72 NEON reference
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.782 ms      3.509 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.633 ms      2.978 GMAC/s
+  HW  AIE + PL, mode 0 (C      )        :     0.065 ms    259.549 GMAC/s   speedup 73.97 x
+Total program time (incl. SW reference and check): 52.469 ms
+OVERALL: PASSED
+##### run 2 mode 1
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 1
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.082 ms
+  SW run 2: 4.783 ms
+  SW run 3: 4.801 ms
+SW (A72 NEON, 1 core): best 4.783 ms, avg 4.889 ms over 3 runs, 3.507 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.039 ms
+  SW softmax run 2: 0.851 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.914 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x0000000c (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 1 (softmax to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.068 ms, ctrl=0x0000000e
+Done
+Checking output data:
+  softmax: max abs error 3.063e-04, row sums 0.99890 .. 0.99890, argmax matches 256 / 256
+TEST PASSED (mode 1): softmax output matches the float reference (scale 2^-8)
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.783 ms      3.507 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.635 ms      2.977 GMAC/s
+  HW  AIE + PL, mode 1 (softmax)        :     0.068 ms    247.124 GMAC/s   speedup 83.00 x
+Total program time (incl. SW reference and check): 54.056 ms
+OVERALL: PASSED
+##### run 3 mode 0
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 0
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.341 ms
+  SW run 2: 4.793 ms
+  SW run 3: 4.820 ms
+SW (A72 NEON, 1 core): best 4.793 ms, avg 4.985 ms over 3 runs, 3.501 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 0.996 ms
+  SW softmax run 2: 0.851 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.900 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x00000004 (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 0 (DART C to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.066 ms, ctrl=0x00000003
+Done
+Checking output data:
+TEST PASSED (mode 0): DART GEMM output matches the A72 NEON reference
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.793 ms      3.501 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.644 ms      2.973 GMAC/s
+  HW  AIE + PL, mode 0 (C      )        :     0.066 ms    255.867 GMAC/s   speedup 73.09 x
+Total program time (incl. SW reference and check): 51.894 ms
+OVERALL: PASSED
+##### run 3 mode 1
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 1
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.084 ms
+  SW run 2: 4.858 ms
+  SW run 3: 4.825 ms
+SW (A72 NEON, 1 core): best 4.825 ms, avg 4.922 ms over 3 runs, 3.477 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.000 ms
+  SW softmax run 2: 0.852 ms
+  SW softmax run 3: 0.862 ms
+SW softmax (A72 NEON, 1 core): best 0.852 ms, avg 0.905 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x0000000c (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 1 (softmax to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.067 ms, ctrl=0x00000006
+Done
+Checking output data:
+  softmax: max abs error 3.063e-04, row sums 0.99890 .. 0.99890, argmax matches 256 / 256
+TEST PASSED (mode 1): softmax output matches the float reference (scale 2^-8)
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.825 ms      3.477 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.852 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.677 ms      2.956 GMAC/s
+  HW  AIE + PL, mode 1 (softmax)        :     0.067 ms    248.846 GMAC/s   speedup 84.20 x
+Total program time (incl. SW reference and check): 53.944 ms
+OVERALL: PASSED
+##### run 4 mode 0
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 0
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.085 ms
+  SW run 2: 4.975 ms
+  SW run 3: 4.777 ms
+SW (A72 NEON, 1 core): best 4.777 ms, avg 4.946 ms over 3 runs, 3.512 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.009 ms
+  SW softmax run 2: 0.851 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.904 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x00000004 (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 0 (DART C to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.066 ms, ctrl=0x00000003
+Done
+Checking output data:
+TEST PASSED (mode 0): DART GEMM output matches the A72 NEON reference
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.777 ms      3.512 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.628 ms      2.981 GMAC/s
+  HW  AIE + PL, mode 0 (C      )        :     0.066 ms    255.906 GMAC/s   speedup 72.86 x
+Total program time (incl. SW reference and check): 51.878 ms
+OVERALL: PASSED
+##### run 4 mode 1
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 1
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.735 ms
+  SW run 2: 4.816 ms
+  SW run 3: 4.805 ms
+SW (A72 NEON, 1 core): best 4.805 ms, avg 5.119 ms over 3 runs, 3.492 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.004 ms
+  SW softmax run 2: 0.851 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.902 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x0000000c (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 1 (softmax to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.068 ms, ctrl=0x00000006
+Done
+Checking output data:
+  softmax: max abs error 3.063e-04, row sums 0.99890 .. 0.99890, argmax matches 256 / 256
+TEST PASSED (mode 1): softmax output matches the float reference (scale 2^-8)
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.805 ms      3.492 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.656 ms      2.966 GMAC/s
+  HW  AIE + PL, mode 1 (softmax)        :     0.068 ms    245.424 GMAC/s   speedup 82.74 x
+Total program time (incl. SW reference and check): 54.515 ms
+OVERALL: PASSED
+##### run 5 mode 0
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 0
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.275 ms
+  SW run 2: 4.798 ms
+  SW run 3: 4.771 ms
+SW (A72 NEON, 1 core): best 4.771 ms, avg 4.948 ms over 3 runs, 3.516 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.019 ms
+  SW softmax run 2: 0.852 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.907 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x00000004 (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 0 (DART C to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.065 ms, ctrl=0x00000003
+Done
+Checking output data:
+TEST PASSED (mode 0): DART GEMM output matches the A72 NEON reference
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.771 ms      3.516 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.623 ms      2.984 GMAC/s
+  HW  AIE + PL, mode 0 (C      )        :     0.065 ms    257.715 GMAC/s   speedup 73.29 x
+Total program time (incl. SW reference and check): 51.529 ms
+OVERALL: PASSED
+##### run 5 mode 1
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 1
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.150 ms
+  SW run 2: 4.825 ms
+  SW run 3: 4.879 ms
+SW (A72 NEON, 1 core): best 4.825 ms, avg 4.952 ms over 3 runs, 3.477 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.025 ms
+  SW softmax run 2: 0.852 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.909 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x0000000c (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 1 (softmax to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.067 ms, ctrl=0x0000000e
+Done
+Checking output data:
+  softmax: max abs error 3.063e-04, row sums 0.99890 .. 0.99890, argmax matches 256 / 256
+TEST PASSED (mode 1): softmax output matches the float reference (scale 2^-8)
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.825 ms      3.477 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.677 ms      2.955 GMAC/s
+  HW  AIE + PL, mode 1 (softmax)        :     0.067 ms    248.846 GMAC/s   speedup 84.20 x
+Total program time (incl. SW reference and check): 54.331 ms
+OVERALL: PASSED
+##### run 6 mode 0
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 0
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.188 ms
+  SW run 2: 4.823 ms
+  SW run 3: 4.799 ms
+SW (A72 NEON, 1 core): best 4.799 ms, avg 4.937 ms over 3 runs, 3.496 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.001 ms
+  SW softmax run 2: 0.852 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.901 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x00000004 (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 0 (DART C to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.065 ms, ctrl=0x00000003
+Done
+Checking output data:
+TEST PASSED (mode 0): DART GEMM output matches the A72 NEON reference
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.799 ms      3.496 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.651 ms      2.969 GMAC/s
+  HW  AIE + PL, mode 0 (C      )        :     0.065 ms    259.549 GMAC/s   speedup 74.25 x
+Total program time (incl. SW reference and check): 51.677 ms
+OVERALL: PASSED
+##### run 6 mode 1
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 1
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.133 ms
+  SW run 2: 4.794 ms
+  SW run 3: 4.779 ms
+SW (A72 NEON, 1 core): best 4.779 ms, avg 4.902 ms over 3 runs, 3.511 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 0.999 ms
+  SW softmax run 2: 0.851 ms
+  SW softmax run 3: 0.869 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.906 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x0000000c (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 1 (softmax to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.067 ms, ctrl=0x0000000e
+Done
+Checking output data:
+  softmax: max abs error 3.063e-04, row sums 0.99890 .. 0.99890, argmax matches 256 / 256
+TEST PASSED (mode 1): softmax output matches the float reference (scale 2^-8)
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.779 ms      3.511 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.630 ms      2.980 GMAC/s
+  HW  AIE + PL, mode 1 (softmax)        :     0.067 ms    250.182 GMAC/s   speedup 83.96 x
+Total program time (incl. SW reference and check): 54.169 ms
+OVERALL: PASSED
+##### run 7 mode 0
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 0
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.449 ms
+  SW run 2: 4.818 ms
+  SW run 3: 4.806 ms
+SW (A72 NEON, 1 core): best 4.806 ms, avg 5.024 ms over 3 runs, 3.491 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.011 ms
+  SW softmax run 2: 0.851 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.905 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x00000004 (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 0 (DART C to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.066 ms, ctrl=0x00000003
+Done
+Checking output data:
+TEST PASSED (mode 0): DART GEMM output matches the A72 NEON reference
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.806 ms      3.491 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.658 ms      2.965 GMAC/s
+  HW  AIE + PL, mode 0 (C      )        :     0.066 ms    255.867 GMAC/s   speedup 73.30 x
+Total program time (incl. SW reference and check): 51.885 ms
+OVERALL: PASSED
+##### run 7 mode 1
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 1
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.087 ms
+  SW run 2: 4.782 ms
+  SW run 3: 4.765 ms
+SW (A72 NEON, 1 core): best 4.765 ms, avg 4.878 ms over 3 runs, 3.521 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.003 ms
+  SW softmax run 2: 0.852 ms
+  SW softmax run 3: 0.869 ms
+SW softmax (A72 NEON, 1 core): best 0.852 ms, avg 0.908 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x0000000c (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 1 (softmax to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.068 ms, ctrl=0x00000006
+Done
+Checking output data:
+  softmax: max abs error 3.063e-04, row sums 0.99890 .. 0.99890, argmax matches 256 / 256
+TEST PASSED (mode 1): softmax output matches the float reference (scale 2^-8)
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.765 ms      3.521 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.852 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.617 ms      2.987 GMAC/s
+  HW  AIE + PL, mode 1 (softmax)        :     0.068 ms    245.424 GMAC/s   speedup 82.16 x
+Total program time (incl. SW reference and check): 53.826 ms
+OVERALL: PASSED
+##### run 8 mode 0
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 0
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.171 ms
+  SW run 2: 5.010 ms
+  SW run 3: 4.934 ms
+SW (A72 NEON, 1 core): best 4.934 ms, avg 5.038 ms over 3 runs, 3.400 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.046 ms
+  SW softmax run 2: 0.853 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.917 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x00000004 (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 0 (DART C to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.066 ms, ctrl=0x00000003
+Done
+Checking output data:
+TEST PASSED (mode 0): DART GEMM output matches the A72 NEON reference
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.934 ms      3.400 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.785 ms      2.900 GMAC/s
+  HW  AIE + PL, mode 0 (C      )        :     0.066 ms    255.867 GMAC/s   speedup 75.25 x
+Total program time (incl. SW reference and check): 52.022 ms
+OVERALL: PASSED
+##### run 8 mode 1
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 1
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.118 ms
+  SW run 2: 4.807 ms
+  SW run 3: 4.870 ms
+SW (A72 NEON, 1 core): best 4.807 ms, avg 4.932 ms over 3 runs, 3.490 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.019 ms
+  SW softmax run 2: 0.851 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.907 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x0000000c (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 1 (softmax to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.067 ms, ctrl=0x0000000e
+Done
+Checking output data:
+  softmax: max abs error 3.063e-04, row sums 0.99890 .. 0.99890, argmax matches 256 / 256
+TEST PASSED (mode 1): softmax output matches the float reference (scale 2^-8)
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.807 ms      3.490 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.659 ms      2.965 GMAC/s
+  HW  AIE + PL, mode 1 (softmax)        :     0.067 ms    250.556 GMAC/s   speedup 84.51 x
+Total program time (incl. SW reference and check): 54.104 ms
+OVERALL: PASSED
+##### run 9 mode 0
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 0
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.276 ms
+  SW run 2: 4.897 ms
+  SW run 3: 4.796 ms
+SW (A72 NEON, 1 core): best 4.796 ms, avg 4.990 ms over 3 runs, 3.498 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.007 ms
+  SW softmax run 2: 0.852 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.903 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x00000004 (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 0 (DART C to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.065 ms, ctrl=0x00000003
+Done
+Checking output data:
+TEST PASSED (mode 0): DART GEMM output matches the A72 NEON reference
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.796 ms      3.498 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.648 ms      2.971 GMAC/s
+  HW  AIE + PL, mode 0 (C      )        :     0.065 ms    257.715 GMAC/s   speedup 73.68 x
+Total program time (incl. SW reference and check): 51.720 ms
+OVERALL: PASSED
+##### run 9 mode 1
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 1
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.079 ms
+  SW run 2: 4.796 ms
+  SW run 3: 4.771 ms
+SW (A72 NEON, 1 core): best 4.771 ms, avg 4.882 ms over 3 runs, 3.516 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.000 ms
+  SW softmax run 2: 0.852 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.901 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x0000000c (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 1 (softmax to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.068 ms, ctrl=0x00000006
+Done
+Checking output data:
+  softmax: max abs error 3.063e-04, row sums 0.99890 .. 0.99890, argmax matches 256 / 256
+TEST PASSED (mode 1): softmax output matches the float reference (scale 2^-8)
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.771 ms      3.516 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.622 ms      2.984 GMAC/s
+  HW  AIE + PL, mode 1 (softmax)        :     0.068 ms    247.124 GMAC/s   speedup 82.82 x
+Total program time (incl. SW reference and check): 54.946 ms
+OVERALL: PASSED
+##### run 10 mode 0
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 0
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.285 ms
+  SW run 2: 4.806 ms
+  SW run 3: 4.823 ms
+SW (A72 NEON, 1 core): best 4.806 ms, avg 4.971 ms over 3 runs, 3.491 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.026 ms
+  SW softmax run 2: 0.852 ms
+  SW softmax run 3: 0.851 ms
+SW softmax (A72 NEON, 1 core): best 0.851 ms, avg 0.910 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x00000004 (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 0 (DART C to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.066 ms, ctrl=0x00000003
+Done
+Checking output data:
+TEST PASSED (mode 0): DART GEMM output matches the A72 NEON reference
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.806 ms      3.491 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.851 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.658 ms      2.965 GMAC/s
+  HW  AIE + PL, mode 0 (C      )        :     0.066 ms    255.867 GMAC/s   speedup 73.30 x
+Total program time (incl. SW reference and check): 51.909 ms
+OVERALL: PASSED
+##### run 10 mode 1
+[AIE ERROR] XAie_LinuxIO_RunOp():1754: Linux backend does not support operation 11
+Initializing AIE driver...
+Initializing ADF API...
+XAIEFAL: INFO: Resource group Avail is created.
+XAIEFAL: INFO: Resource group Static is created.
+XAIEFAL: INFO: Resource group Generic is created.
+Starting DART GEMM + softmax hardware test (Linux) with A72 NEON reference
+GLOBAL_M=256 GLOBAL_K=256 GLOBAL_N=256  (must match the AIE/PL build), mode 1
+Physical buffers: A=0x7a000000 B=0x7a020000 C=0x7a040000, SW_REPEAT=3
+------------------------------------
+Filling A/B test data
+Done
+Computing reference on the Cortex-A72 (NEON assembly, 1 core, packed-B tiling)
+  SW run 1: 5.098 ms
+  SW run 2: 4.794 ms
+  SW run 3: 4.863 ms
+SW (A72 NEON, 1 core): best 4.794 ms, avg 4.918 ms over 3 runs, 3.500 GMAC/s (best)
+NEON self-check vs plain C (8 rows): OK (0 mismatches)
+Computing the row softmax on the Cortex-A72 (NEON, 1 core)
+  SW softmax run 1: 1.021 ms
+  SW softmax run 2: 0.852 ms
+  SW softmax run 3: 0.860 ms
+SW softmax (A72 NEON, 1 core): best 0.852 ms, avg 0.911 ms over 3 runs
+  softmax: max abs error 1.012e-05, row sums 0.99884 .. 0.99884, argmax matches 256 / 256
+TEST PASSED (A72 NEON softmax): softmax output matches the float reference (scale 2^-8)
+dma_hls ctrl before configuration = 0x0000000c (idle bit expected set)
+Configuring dma_hls pointers (with readback)
+Pointer readback: OK (0 mismatches)
+------------------------------------
+Run with mode 1 (softmax to DDR)
+Resetting AIE partition
+Graph initialization (core ELFs from ./aie_work)
+Loading elfs of graph mm_graph...
+Initializing graph mm_graph...
+Resetting cores of graph mm_graph...
+Configuring DMAs of graph mm_graph...
+Configuring PL-Interface for graph mm_graph...
+Done
+Enable graph
+Set 1 iterations for the core(s) of graph mm_graph
+Enabling core(s) of graph mm_graph
+Starting dma_hls
+  dma_hls completed after 0.067 ms, ctrl=0x00000006
+Done
+Checking output data:
+  softmax: max abs error 3.063e-04, row sums 0.99890 .. 0.99890, argmax matches 256 / 256
+TEST PASSED (mode 1): softmax output matches the float reference (scale 2^-8)
+------------------------------------
+Performance, 256x256x256 int16 GEMM (16.8 M MAC):
+  SW  A72 NEON, 1 core, GEMM          :     4.794 ms      3.500 GMAC/s
+  SW  A72 NEON, 1 core, softmax       :     0.852 ms
+  SW  A72 NEON, 1 core, GEMM + softmax:     5.645 ms      2.972 GMAC/s
+  HW  AIE + PL, mode 1 (softmax)        :     0.067 ms    248.809 GMAC/s   speedup 83.72 x
+Total program time (incl. SW reference and check): 54.098 ms
+OVERALL: PASSED

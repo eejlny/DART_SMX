@@ -83,11 +83,11 @@ and every row sums to 1 within 0.02. Expected `aiesim` results:
 
 | Size | C, first to last (µs) | softmax(C), first to last (µs) | Max. abs. error | Same top class |
 |---|---|---|---|---|
-| 256  | 24.3 to 57.1 | 26.6 to 66.3 | 6.3e-3 | 100% |
-| 512  | 46.8 to 208.1 | 50.9 to 212.2 | 9.9e-3 | 100% |
+| 256  | 24.2 to 57.0 | 26.4 to 64.2 | 6.3e-3 | 100% |
+| 512  | 46.2 to 206.6 | 50.3 to 210.7 | 9.9e-3 | 100% |
 | 1024 | 154.3 to 1812.0 | 158.5 to 1816.2 | 1.3e-2 | 99.9% |
 
-The softmax kernel alone takes 141, 235 and 483 cycles per row.
+The softmax kernel alone takes 150, 235 and 483 cycles per row.
 
 ## Test on the TE0950 board
 
@@ -126,14 +126,14 @@ Expected times, from the start of `dma_hls` until the output is in DDR:
 
 | Size | C (ms) | softmax(C) (ms) | Difference | A72 NEON, 1 core, GEMM + softmax (ms) | Speedup |
 |---|---|---|---|---|---|
-| 256  | 0.066 | 0.068 | 3.0% | 5.73 | 84x |
-| 512  | 0.394 | 0.399 | 1.3% | 45.7 | 114x |
-| 1024 | 2.708 | 2.715 | 0.3% | 372 | 137x |
+| 256  | 0.066 | 0.067 | 2.3% | 5.64 | 84x |
+| 512  | 0.388 | 0.393 | 1.4% | 44.6 | 113x |
+| 1024 | 2.710 | 2.715 | 0.2% | 377 | 139x |
 
-The 256 design was also built with Vitis 2024.2 alone and gives the same times on the board. The 512 and
-1024 times were measured with HLS and link of Vitis 2025.2.
+These are medians of 10 runs, with all the steps built with Vitis 2024.2. The A72 times vary by a few
+percent between runs.
 
-The logs are in `board_runs/`. `BOOT.BIN` and the test program must have the same `SIZE`: to test
+The logs are in `board_runs/vitis_2024_2/`. `BOOT.BIN` and the test program must have the same `SIZE`: to test
 another size, repeat all steps. To run one mode by hand, use `./softmax_linux.elf <mode>` as root.
 
 ## How the time is measured

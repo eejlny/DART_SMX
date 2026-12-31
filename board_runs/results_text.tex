@@ -33,7 +33,7 @@ sum accumulated on the fly; and a final scaling by $1/\mathrm{sum}$. The recipro
 computed as a bfloat16 vector from a bit-level initial guess refined by two Newton
 iterations, which avoids a scalar floating-point division per row. Each pass runs over
 all rows of a call before the next one starts, so the latencies of the per-row
-reductions overlap. In stand-alone simulation the kernel needs 141, 235 and 483 cycles
+reductions overlap. In stand-alone simulation the kernel needs 150, 235 and 483 cycles
 per row for $N = 256$, 512 and 1024.
 
 \paragraph{Output selection in the PL.}
@@ -46,17 +46,17 @@ same AIE computation, and the difference between their execution times is the co
 the softmax.
 
 \paragraph{Evaluation setup.}
-The designs were built with Vitis 2024.2 (AIE) and 2025.2 (HLS, link) for the TE0950
+The designs were built with Vitis 2024.2 for the TE0950
 board and run under PetaLinux. The host program reaches \texttt{dma\_hls} and the A, B and
 output buffers through \texttt{/dev/mem}, configures the AI Engine array through the
 Linux AIE driver, and measures the time from starting \texttt{dma\_hls} to its
 \texttt{ap\_done}, which includes reading $A$ and $B$ from DDR and writing the complete
-output back. Each mode is run three times and we report the median. The software
+output back. Each mode is run ten times and we report the median. The software
 baseline runs on one Cortex-A72 core: a hand-written NEON int16 GEMM, which first packs
 $B$ into 16-column panels so that it is read sequentially, followed by a NEON
 row softmax with the same input and output formats as the AIE kernel (a polynomial
-$e^x$ with range reduction, bfloat16 rounding of the result); we report the best of at
-least nine runs, including the time to pack $B$. The DART output is compared
+$e^x$ with range reduction, bfloat16 rounding of the result); we report the median
+of the same ten runs, including the time to pack $B$. The DART output is compared
 bit-exactly with the A72 GEMM in every run, and the
 softmax outputs of both the AIE and the A72 are checked against a floating-point
 reference.
@@ -66,27 +66,27 @@ reference.
 Table~\ref{tab:dart_softmax_board} summarises the board measurements. The DART result is
 bit-exact at all sizes, and the run-to-run spread of the hardware times is below 2\%.
 
-Adding the softmax costs 2, 5 and 7\,\textmu s at $N = 256$, 512 and 1024, i.e.\ 3.0\%,
-1.3\% and 0.3\% of the GEMM time. The softmax is almost completely hidden behind the GEMM:
+Adding the softmax costs about 2, 6 and 5\,\textmu s at $N = 256$, 512 and 1024, i.e.\ 2.3\%,
+1.4\% and 0.2\% of the GEMM time. The softmax is almost completely hidden behind the GEMM:
 it processes a row block while DART computes the next one, and only the softmax of the
 last block remains exposed. The overhead is largest at $N=256$, because there one row
-block takes slightly longer in the softmax kernel (about 9.1\,\textmu s) than in DART
+block takes slightly longer in the softmax kernel (about 9.6\,\textmu s) than in DART
 (about 8.2\,\textmu s), so the softmax sets the pace of the pipeline. For larger $N$ the
 GEMM work per block grows with $K \cdot N$ while the softmax work grows only with $N$, so
 the softmax falls further behind the GEMM in cost and its share of the run time
 decreases.
 
-The fused design reaches an equivalent of 247, 336 and 395 GMAC/s, against 254, 341
-and 397 GMAC/s for the GEMM alone. Compared with one Cortex-A72 core doing the same work
-(GEMM followed by softmax), it is 84, 114 and 137 times faster. On the A72 the softmax
-adds 18\%, 8\% and 3.8\% to the GEMM time; on the AI Engine it adds 3.0\%, 1.3\% and
-0.3\%. The speedup grows with $N$ because the throughput of the fused design rises from 247
-to 395 GMAC/s, while that of the A72 GEMM falls slightly, from 3.4 to 3.0 GMAC/s. Packing
+The fused design reaches an equivalent of 250, 342 and 395 GMAC/s, against 256, 346
+and 396 GMAC/s for the GEMM alone. Compared with one Cortex-A72 core doing the same work
+(GEMM followed by softmax), it is 84, 113 and 139 times faster. On the A72 the softmax
+adds 18\%, 8\% and 3.7\% to the GEMM time; on the AI Engine it adds 2.3\%, 1.4\% and
+0.2\%. The speedup grows with $N$ because the throughput of the fused design rises from 250
+to 395 GMAC/s, while that of the A72 GEMM falls slightly, from 3.5 to 3.0 GMAC/s. Packing
 $B$ matters for a fair comparison: without it, the A72 GEMM reads $B$ with a stride of one
 row and takes 3.1\,s instead of 0.36\,s at $N=1024$.
 
 The board times are longer than the AIE simulation predicts (66 vs.\ 57\,\textmu s,
-394 vs.\ 208\,\textmu s and 2.71 vs.\ 1.81\,ms for DART alone), and the gap grows with the
+388 vs.\ 207\,\textmu s and 2.71 vs.\ 1.81\,ms for DART alone), and the gap grows with the
 problem size. The simulation does not model the DDR side of the PL data mover, so we
 attribute the difference to memory bandwidth when $A$ and $B$ are streamed from DDR; it
 affects DART and the fused design alike and does not change the softmax overhead.
