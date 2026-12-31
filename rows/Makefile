@@ -6,6 +6,7 @@ ROW_N         ?= 256
 ROWS_PER_CALL ?= 4
 NROWS         ?= 128
 
+# One --aie.Xpreproc per define: v++ 2024.2 splits a quoted list at the spaces.
 DEFS := -DROW_N=$(ROW_N) -DROWS_PER_CALL=$(ROWS_PER_CALL) -DNROWS=$(NROWS)
 
 .PHONY: all gen aiecom aiesim check clean
@@ -17,7 +18,7 @@ gen:
 
 aiecom:
 	v++ -c --mode aie --target=hw --platform=$(PLATFORM) --config=aie.cfg \
-	    --aie.Xpreproc="$(DEFS)" --aie.Xchess="main:darts.xargs=$(DEFS)" \
+	    $(addprefix --aie.Xpreproc=,$(DEFS)) \
 	    src/app.cpp > aiecom.log 2>&1 || (grep -iE 'error' aiecom.log | head -20; false)
 
 aiesim:
