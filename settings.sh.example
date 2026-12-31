@@ -3,12 +3,14 @@
 # Copy to settings.sh and edit for your machine:  cp settings.sh.example settings.sh
 # settings.sh is not tracked by git.
 
-# Vitis 2024.2: AIE compiler, aiesimulator and Arm cross compilers.
+# Vitis 2024.2: all the steps.
 export VITIS_AIE=/tools/Xilinx/Vitis/2024.2
 
-# Vitis and Vivado 2025.2: HLS, link, package, bootgen.
-export VITIS_HW=/tools/Xilinx/2025.2/Vitis
-export VIVADO_HW=/tools/Xilinx/2025.2/Vivado
+# Vivado 2024.2: only used if the link misses timing.
+export VIVADO_HW=/tools/Xilinx/Vivado/2024.2
+
+# Vitis for HLS, link, package and bootgen: the same one unless you set it here.
+#export VITIS_HW=/tools/Xilinx/Vitis/2024.2
 
 # DART checkout, for the TE0950 platform and the Linux boot files. Default: ../DART, which
 # "make platform" clones if it is not there.

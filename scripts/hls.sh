@@ -1,7 +1,7 @@
 #!/bin/bash
 # Copyright (c) 2026 Jose Nunez-Yanez
 # SPDX-License-Identifier: Apache-2.0
-# HLS data mover (Vitis 2025.2). usage: hls.sh <size> csim|build
+# HLS data mover (Vitis 2024.2). usage: hls.sh <size> csim|build
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 D=$(aie_dir "$1"); cd "$D/pl"

@@ -6,11 +6,11 @@
 # generated aie_control.cpp, gemm_a72.S), linked statically so it does not depend on
 # the board's 2024.1 libraries. The AIE driver is built here from the Vitis sources with
 # the Linux (/dev/aie0) backend: aienginev2 v3.6, the same version as the bare-metal BSP
-# (v3.5 from 2024.2 lacks XAie_GetTileTypefromLoc etc. that this libadf_api calls).
+# (v3.5 lacks XAie_GetTileTypefromLoc etc. that this libadf_api calls).
 VITIS ?= /tools/Xilinx/Vitis/2024.2
 GNU   ?= $(VITIS)/gnu/aarch64/lin/aarch64-linux/bin
 AIET  ?= $(VITIS)/aietools
-XAIE  ?= /tools/Xilinx/2025.2/Vitis/data/embeddedsw/XilinxProcessorIPLib/drivers/aienginev2_v3_6/src
+XAIE  ?= $(VITIS)/data/embeddedsw/XilinxProcessorIPLib/drivers/aienginev2_v3_6/src
 AIE   ?= ../../integ_256_v3
 APP   ?= ../app
 CTRL  ?= $(AIE)/build/Work/ps/c_rts/aie_control.cpp

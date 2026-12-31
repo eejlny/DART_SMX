@@ -8,8 +8,8 @@ if [ -f "$ROOT/settings.sh" ]; then
   . "$ROOT/settings.sh"
 fi
 : "${VITIS_AIE:=/tools/Xilinx/Vitis/2024.2}"
-: "${VITIS_HW:=/tools/Xilinx/2025.2/Vitis}"
-: "${VIVADO_HW:=/tools/Xilinx/2025.2/Vivado}"
+: "${VITIS_HW:=$VITIS_AIE}"          # HLS, link, package
+: "${VIVADO_HW:=/tools/Xilinx/Vivado/2024.2}"
 : "${DART_DIR:=$ROOT/../DART}"      # DART checkout: TE0950 platform and Linux boot files
 : "${PLATFORM:=$DART_DIR/platform/base_pfm_ve2302/base_pfm_ve2302.xpfm}"   # from "make platform"
 
@@ -17,7 +17,7 @@ log() { echo "[$(date +%T)] $*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
 
 # run_with <tool dir> <log file> <command...>: run a command with that tool's
-# environment. A subshell keeps the 2024.2 and 2025.2 environments apart.
+# environment. A subshell keeps the environments of different tools apart.
 run_with() {
   local tool=$1 logfile=$2; shift 2
   [ -f "$tool/settings64.sh" ] || die "$tool/settings64.sh not found: check settings.sh"

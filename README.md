@@ -62,8 +62,7 @@ longer. `make` lists all targets.
 | What | Needed for |
 |---|---|
 | Linux build machine, Bash, GNU make, git, Python 3 with numpy | everything |
-| Vitis 2024.2 | AIE compiler, AIE simulator, Arm compilers |
-| Vitis and Vivado 2025.2 | HLS, link, package, boot image |
+| Vitis and Vivado 2024.2 | everything: AIE compiler and simulator, HLS, link, boot image, Arm compilers |
 | [DART](https://github.com/eejlny/DART) checkout (`make platform`) | TE0950 platform and Linux boot files: everything except `csim` |
 | TE0950 with an SD card that already boots PetaLinux with the AI Engine driver | board test |
 
