@@ -52,10 +52,12 @@ output buffers through \texttt{/dev/mem}, configures the AI Engine array through
 Linux AIE driver, and measures the time from starting \texttt{dma\_hls} to its
 \texttt{ap\_done}, which includes reading $A$ and $B$ from DDR and writing the complete
 output back. Each mode is run three times and we report the median. The software
-baseline runs on one Cortex-A72 core: a hand-written NEON int16 GEMM, followed by a NEON
+baseline runs on one Cortex-A72 core: a hand-written NEON int16 GEMM, which first packs
+$B$ into 16-column panels so that it is read sequentially, followed by a NEON
 row softmax with the same input and output formats as the AIE kernel (a polynomial
-$e^x$ with range reduction, bfloat16 rounding of the result); we report the best of 18
-runs. The DART output is compared bit-exactly with the A72 GEMM in every run, and the
+$e^x$ with range reduction, bfloat16 rounding of the result); we report the best of at
+least nine runs, including the time to pack $B$. The DART output is compared
+bit-exactly with the A72 GEMM in every run, and the
 softmax outputs of both the AIE and the A72 are checked against a floating-point
 reference.
 
@@ -76,11 +78,12 @@ decreases.
 
 The fused design reaches an equivalent of 247, 336 and 395 GMAC/s, against 254, 341
 and 397 GMAC/s for the GEMM alone. Compared with one Cortex-A72 core doing the same work
-(GEMM followed by softmax), it is 109, 153 and 1143 times faster. On the A72 the softmax
-adds 13\%, 6\% and 0.4\% to the GEMM time; on the AI Engine it adds 3.0\%, 1.3\% and
-0.3\%. The very large speedup at $N=1024$ is mostly due to the A72 GEMM, whose
-throughput drops from 2.6 to 0.35 GMAC/s at that size, most likely because the 2\,MB
-operands no longer fit in its caches.
+(GEMM followed by softmax), it is 84, 114 and 137 times faster. On the A72 the softmax
+adds 18\%, 8\% and 3.8\% to the GEMM time; on the AI Engine it adds 3.0\%, 1.3\% and
+0.3\%. The speedup grows with $N$ because the throughput of the fused design rises from 247
+to 395 GMAC/s, while that of the A72 GEMM falls slightly, from 3.4 to 3.0 GMAC/s. Packing
+$B$ matters for a fair comparison: without it, the A72 GEMM reads $B$ with a stride of one
+row and takes 3.1\,s instead of 0.36\,s at $N=1024$.
 
 The board times are longer than the AIE simulation predicts (66 vs.\ 57\,\textmu s,
 394 vs.\ 208\,\textmu s and 2.71 vs.\ 1.81\,ms for DART alone), and the gap grows with the

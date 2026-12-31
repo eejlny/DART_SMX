@@ -1,0 +1,13 @@
+A72 NEON reference with packed B (gemm_i16_a72_tiled, 128-row slabs, packing included) and
+NEON row softmax (softmax_rows_a72), one Cortex-A72 core, TE0950, PetaLinux, Dec 31 2026.
+Test data of hw_<n>/app_linux/main.cpp. Each line: best of 10 (256), 5 (512) or 3 (1024) runs.
+"exact": C is identical to the unpacked kernel (gemm_i16_a72_blocked).
+N=256 GEMM 4.902  softmax 0.854  total 5.756 ms  exact
+N=512 GEMM 43.085  softmax 3.410  total 46.496 ms  exact
+N=1024 GEMM 358.305  softmax 13.610  total 371.915 ms  exact
+N=256 GEMM 4.877  softmax 0.854  total 5.732 ms  exact
+N=512 GEMM 42.252  softmax 3.409  total 45.661 ms  exact
+N=1024 GEMM 362.478  softmax 13.600  total 376.078 ms  exact
+N=256 GEMM 4.880  softmax 0.854  total 5.734 ms  exact
+N=512 GEMM 42.338  softmax 3.415  total 45.753 ms  exact
+N=1024 GEMM 367.325  softmax 13.603  total 380.928 ms  exact

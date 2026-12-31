@@ -1,14 +1,15 @@
 % DART + softmax on the TE0950 (VE2302), PetaLinux, Oct 29 2026.
 % HW: dma_hls start -> ap_done, median of 3 runs (board_runs/*_final.log).
-% SW: one Cortex-A72 core, NEON GEMM (gemm_a72.S) and NEON row softmax (softmax_a72.h),
-%     best of 18 runs each (board_runs/*_swsm.log).
+% SW: one Cortex-A72 core, NEON GEMM with packed B (gemm_a72.S, packing included) and NEON row
+%     softmax (softmax_a72.h), Dec 31 2026, best of 30 / 15 / 9 runs at 256 / 512 / 1024
+%     (board_runs/a72_packed.log).
 % Requires \usepackage{booktabs}.
 \begin{table*}[t]
   \centering
   \caption{DART GEMM and DART + row softmax on the VE2302 (TE0950 board, int16 GEMM,
            bf16 softmax output) against one Cortex-A72 core with NEON. Hardware times are
            \texttt{dma\_hls} start to done (median of three runs); software times are the
-           best of 18 runs.}
+           best of at least nine runs and include packing $B$.}
   \label{tab:dart_softmax_board}
   \begin{tabular}{rrrrrrrrrr}
     \toprule
@@ -16,9 +17,9 @@
     \cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
     Size & GEMM & Softmax & Total & (ms)  & (GMAC/s) & (ms)  & (GMAC/s) & overhead & vs.\ A72 total \\
     \midrule
-    256  & 6.53 & 0.85    & 7.38  & 0.066 & 254      & 0.068 & 247      & 3.0\%    & 109$\times$  \\
-    512  & 57.8 & 3.40    & 61.2  & 0.394 & 341      & 0.399 & 336      & 1.3\%    & 153$\times$  \\
-    1024 & 3089 & 13.5    & 3102  & 2.708 & 397      & 2.715 & 395      & 0.3\%    & 1143$\times$ \\
+    256  & 4.88 & 0.85    & 5.73  & 0.066 & 254      & 0.068 & 247      & 3.0\%    & 84$\times$   \\
+    512  & 42.3 & 3.41    & 45.7  & 0.394 & 341      & 0.399 & 336      & 1.3\%    & 114$\times$  \\
+    1024 & 358  & 13.6    & 372   & 2.708 & 397      & 2.715 & 395      & 0.3\%    & 137$\times$  \\
     \bottomrule
   \end{tabular}
 \end{table*}
