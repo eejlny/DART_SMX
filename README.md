@@ -64,9 +64,11 @@ longer. `make` lists all targets.
 | Linux build machine, Bash, GNU make, git, Python 3 with numpy | everything |
 | Vitis and Vivado 2024.2 | everything: AIE compiler and simulator, HLS, link, boot image, Arm compilers |
 | [DART](https://github.com/eejlny/DART) checkout (`make platform`) | TE0950 platform and Linux boot files: everything except `csim` |
-| TE0950 with an SD card that already boots PetaLinux with the AI Engine driver | board test |
+| TE0950 with an SD card that boots Linux from AMD's Versal common image 2024.1 (PetaLinux, with the AI Engine driver) | board test |
 
-If you already have DART, set `DART_DIR` in `settings.sh`. The PetaLinux image is not included.
+If you already have DART, set `DART_DIR` in `settings.sh`. The Linux image is not included:
+the common image is a download from AMD. [GFADES_TRAINING/versal_test](https://github.com/eejlny/GFADES_TRAINING/tree/main/versal_test)
+describes how the SD card was first made.
 
 ## Test without a board
 
