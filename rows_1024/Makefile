@@ -1,7 +1,7 @@
 # Row softmax for DART output on TE0950 (VE2302)
 #   make all ROW_N=256 ROWS_PER_CALL=4     gen + compile + aiesim + check + timing
 
-PLATFORM      ?= /mnt/tmp/workspace_2026_rc/base_pfm_ve2302/export/base_pfm_ve2302/base_pfm_ve2302.xpfm
+PLATFORM      ?= ../../DART/platform/base_pfm_ve2302/base_pfm_ve2302.xpfm
 ROW_N         ?= 256
 ROWS_PER_CALL ?= 4
 NROWS         ?= 128

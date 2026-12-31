@@ -9,7 +9,6 @@
 /images/
 /AIE_paper_retiling.zip
 /description.json
-/Makefile
 /README_amd_softmax_tutorial.md
 /.claude/
 
@@ -25,7 +24,7 @@ pl_sample_counts
 /hw_*/link/*
 !/hw_*/link/link.cfg
 /hw_*/package/
-/hw_*/package_linux/
+/hw_*/package_*/
 /hw_*/timing_fix/
 /integ_*/data/
 /rows*/data/
@@ -61,3 +60,6 @@ throughput_info.json
 
 # board results are kept
 !/board_runs/*.log
+
+# local tool paths
+/settings.sh

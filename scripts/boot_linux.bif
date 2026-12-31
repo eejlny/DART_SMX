@@ -1,0 +1,26 @@
+/* DART-SMX hardware (PL + AIE, defer_aie_run) + the board's Linux boot chain
+   (ATF, U-Boot, system.dtb with a 32 MB no-map region at 0x7a000000). Filled in by boot.sh. */
+all:
+{
+    image
+    {
+        { type=bootimage, file=@PKG@/package.build/package/system.pdi }
+    }
+    image
+    {
+        name=aie_dev_part, id=0x18800000
+        { type=cdo, file=@PKG@/package.build/package/libadf/sw/aie.cdo.device.partition.reset.bin }
+    }
+    image
+    {
+        name=aie_image, id=0x18800000
+        { type=cdo, file=@PKG@/package/aie.merged.cdo.bin }
+    }
+    image
+    {
+        name=default_subsys, id=0x1c000000
+        { type=raw, load=0x00001000, file=@BOOT@/system.dtb }
+        { core=a72-0, exception_level=el-3, trustzone, file=@BOOT@/bl31.elf }
+        { core=a72-0, exception_level=el-2, file=@BOOT@/u-boot.elf }
+    }
+}
