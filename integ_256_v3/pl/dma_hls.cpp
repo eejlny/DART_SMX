@@ -138,6 +138,8 @@ void stream_A_port(
 #pragma HLS PIPELINE II=1
         ap_axiu<128, 0, 0, 0> beat;
         beat.data = matA[base + i];
+        beat.keep = -1;   // all bytes valid: Vitis 2024.2 leaves keep and strb undefined
+        beat.strb = -1;   // if they are not set, and the AIE array then gets no data
         beat.last = (i == A_WORDS - 1) ? 1 : 0;
         port.write(beat);
     }
@@ -240,6 +242,8 @@ void distribute_B(hls::stream<ap_uint<512> > &beats, B_PORTS(B_PORT_PARAM) int /
 #pragma HLS UNROLL
                     bseg_t seg = buf[pc][emit_half * NATIVE_K + kk];
                     out[pc].data = seg.range(128 * n_t + 64 * w + 63, 128 * n_t + 64 * w);
+                    out[pc].keep = -1;
+                    out[pc].strb = -1;
                     out[pc].last = 0;
                 }
                 B_PORTS(B_PORT_WRITE)
@@ -254,6 +258,8 @@ void distribute_B(hls::stream<ap_uint<512> > &beats, B_PORTS(B_PORT_PARAM) int /
         for (unsigned pc = 0; pc < PE_COLS; ++pc) {
 #pragma HLS UNROLL
             out[pc].data = 0;
+            out[pc].keep = -1;
+            out[pc].strb = -1;
             out[pc].last = (pad == B_TAIL_PAD_BEATS - 1) ? 1 : 0;
         }
         B_PORTS(B_PORT_WRITE)

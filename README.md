@@ -130,6 +130,9 @@ Expected times, from the start of `dma_hls` until the output is in DDR:
 | 512  | 0.394 | 0.399 | 1.3% | 45.7 | 114x |
 | 1024 | 2.708 | 2.715 | 0.3% | 372 | 137x |
 
+The 256 design was also built with Vitis 2024.2 alone and gives the same times on the board. The 512 and
+1024 times were measured with HLS and link of Vitis 2025.2.
+
 The logs are in `board_runs/`. `BOOT.BIN` and the test program must have the same `SIZE`: to test
 another size, repeat all steps. To run one mode by hand, use `./softmax_linux.elf <mode>` as root.
 
