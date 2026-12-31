@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Jose Nunez-Yanez
+// SPDX-License-Identifier: Apache-2.0
 #include "graph.h"
 
 softmax_rows_graph smax;

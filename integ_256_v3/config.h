@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Jose Nunez-Yanez
+// SPDX-License-Identifier: Apache-2.0
 // Row-wise softmax for DART output (int16 in, bfloat16 out).
 #pragma once
 

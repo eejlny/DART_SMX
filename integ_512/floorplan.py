@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 """Draws the AIE-ML array floorplan of this build from the mapping report
 (build/Work/reports/graph_mapping_analysis_report.txt) to floorplan.svg."""
 import re

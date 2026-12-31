@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 # DART_SMX: build and test. Run "make" for the list of targets.
 SIZE  ?= 256
 RUNS  ?= 10

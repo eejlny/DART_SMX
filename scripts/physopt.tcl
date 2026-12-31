@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 # Run by scripts/link.sh, which sets ROUTED_DCP, when the v++ link misses timing.
 # Post-route physical optimization of the routed v++ checkpoint (WNS -0.032 ns at 300 MHz,
 # failing paths: dma_hls dataflow ap_done -> ap_sync ready registers).

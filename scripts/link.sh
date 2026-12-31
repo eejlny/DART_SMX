@@ -1,4 +1,6 @@
 #!/bin/bash
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 # v++ link at 300 MHz (Vitis 2025.2). If timing fails, runs a post-route phys_opt and
 # links again from that checkpoint. usage: link.sh <size>
 set -euo pipefail

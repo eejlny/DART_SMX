@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 # DART 512 + softmax bare-metal host (A72 core 0), Vitis 2024.2 toolchain, same flags
 # and libraries as the kopt_256_300 host, built against the integ_512 AIE build
 # (graph headers and the generated aie_control.cpp).

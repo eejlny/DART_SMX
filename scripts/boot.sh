@@ -1,4 +1,6 @@
 #!/bin/bash
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 # v++ package + boot files (Vitis 2025.2).
 # usage: boot.sh <size> linux       BOOT.BIN for a PetaLinux SD card
 #        boot.sh <size> baremetal   complete bare-metal SD card image

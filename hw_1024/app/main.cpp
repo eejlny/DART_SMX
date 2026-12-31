@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Jose Nunez-Yanez
+// SPDX-License-Identifier: Apache-2.0
 /*
  * main.cpp : hardware test of the DART GEMM + row softmax (bare-metal, TE0950 / VE2302)
  * with a Cortex-A72 NEON software reference and a software-vs-hardware performance comparison.

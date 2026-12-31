@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Jose Nunez-Yanez
+// SPDX-License-Identifier: Apache-2.0
 // dma_hls.cpp
 //
 // DART + softmax version (integ_256_v3, Oct 2026): the 32 C streams are gone. The AIE

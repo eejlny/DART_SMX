@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 """End-to-end check: softmax over rows of DART's C (low 16 bits, scale 2^-SCALE_LOG2)
 against the AIE output data/smax_out.txt (bfloat16 bits), plus output timing.
 If data/c_out.txt exists (outC, the raw C stream), it must equal C's low 16 bits."""

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Jose Nunez-Yanez
+// SPDX-License-Identifier: Apache-2.0
 /*
  * softmax_a72.h : row softmax on one Cortex-A72 core with NEON, the software
  * counterpart of the AIE softmax (same input and output format):

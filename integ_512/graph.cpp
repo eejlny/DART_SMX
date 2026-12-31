@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Jose Nunez-Yanez
+// SPDX-License-Identifier: Apache-2.0
 // Top-level AIE compile unit: instantiates the graph and provides the
 // x86sim/AIE-simulator entry point.
 //

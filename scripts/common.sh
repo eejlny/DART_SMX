@@ -1,4 +1,6 @@
 #!/bin/bash
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 # Sourced by the other scripts: loads settings.sh and defines the helpers.
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 if [ -f "$ROOT/settings.sh" ]; then

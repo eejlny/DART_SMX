@@ -1,4 +1,6 @@
 #!/bin/bash
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 # AIE graph compilation (Vitis 2024.2). usage: aie.sh <size>
 set -euo pipefail
 . "$(dirname "$0")/common.sh"

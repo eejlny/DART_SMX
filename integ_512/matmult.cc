@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Jose Nunez-Yanez
+// SPDX-License-Identifier: Apache-2.0
 #include "kernels.h"
 #include <aie_api/aie.hpp>
 #include <aie_api/aie_adf.hpp>

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Jose Nunez-Yanez
+// SPDX-License-Identifier: Apache-2.0
 // Optimized row softmax: int16 input, bfloat16 output (as int16 bits).
 //
 // Three passes per row instead of six, and each phase runs over all

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 """Kernel cycles (from aiesim --profile) and output rate (from PLIO timestamps)."""
 import glob
 import re

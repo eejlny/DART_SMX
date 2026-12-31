@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Jose Nunez-Yanez
+// SPDX-License-Identifier: Apache-2.0
 // C-simulation testbench for the mode-select output path of dma_hls.
 // The AIE side is modelled by pre-filled streams: strmInp_from_C carries a known
 // C pattern, strmInp_from_S a different known "softmax" pattern. For mode 0 and

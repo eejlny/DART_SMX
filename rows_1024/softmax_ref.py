@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 """Test vectors and checker for the row softmax.
 
   softmax_ref.py gen   ROW_N NROWS [SCALE_LOG2]   -> data/in.txt, data/ref.npy

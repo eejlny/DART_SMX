@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Jose Nunez-Yanez
+// SPDX-License-Identifier: Apache-2.0
 #pragma once
 /*
  * gemm_a72.h : C interface for the Cortex-A72 NEON int16 GEMM kernel (gemm_a72.S).

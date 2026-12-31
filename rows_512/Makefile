@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 # Row softmax for DART output on TE0950 (VE2302)
 #   make all ROW_N=256 ROWS_PER_CALL=4     gen + compile + aiesim + check + timing
 

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Jose Nunez-Yanez
+// SPDX-License-Identifier: Apache-2.0
 /*
  * aie_linux_shim.c : requests the AIE partition with XAIE_PART_NOT_RST_ON_RELEASE.
  *

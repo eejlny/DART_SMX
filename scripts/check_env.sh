@@ -1,4 +1,6 @@
 #!/bin/bash
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 # Reports which tools and paths are found, and which make targets each one is for.
 . "$(dirname "$0")/common.sh"
 missing=0

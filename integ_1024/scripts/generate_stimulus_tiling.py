@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 """
 Generate stimulus files for the zero-copy tile-contiguous matmult_block
 kernel where Matrix A is tiled ON-CHIP by the Memory Tile DMA, and 

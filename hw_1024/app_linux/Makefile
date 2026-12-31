@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 # DART + softmax 1024 Linux host (PetaLinux on the TE0950, A72; from DART's
 # cmt_1024_300/app_linux/Makefile), Vitis 2024.2 toolchain to match
 # the 2024.2 libadf_api.a. Same sources as ../app (main.cpp ported to Linux, the

@@ -1,4 +1,6 @@
 #!/bin/bash
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 # AIE simulation, and check of C and softmax(C) against the reference. usage: aiesim.sh <size>
 set -euo pipefail
 . "$(dirname "$0")/common.sh"

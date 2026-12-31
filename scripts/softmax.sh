@@ -1,4 +1,6 @@
 #!/bin/bash
+# Copyright (c) 2026 Jose Nunez-Yanez
+# SPDX-License-Identifier: Apache-2.0
 # Stand-alone softmax kernel on one tile: compile, simulate, check and report cycles per row.
 # usage: softmax.sh <rows folder> <row length> <rows per call>
 set -euo pipefail

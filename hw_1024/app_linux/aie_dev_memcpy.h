@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Jose Nunez-Yanez
+// SPDX-License-Identifier: Apache-2.0
 /*
  * aie_dev_memcpy.h : Device-memory-safe memcpy for the AIE driver's Linux backend.
  *

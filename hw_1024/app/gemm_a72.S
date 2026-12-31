@@ -1,3 +1,5 @@
+/* Copyright (c) 2026 Jose Nunez-Yanez
+ * SPDX-License-Identifier: Apache-2.0 */
 /*
  * gemm_a72.S : int16 GEMM kernel for AArch64 Cortex-A72 (NEON), bare-metal safe.
  *

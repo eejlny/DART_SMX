@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Jose Nunez-Yanez
+// SPDX-License-Identifier: Apache-2.0
 #ifndef HLS_GEMM_CONFIG_H
 #define HLS_GEMM_CONFIG_H
 
